@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#059669" stroke-width="4"/>
+  <!-- 11-tooth industrial safety gear -->
+  <g transform="translate(60,60)" fill="#059669">
+    <circle r="35" fill="none" stroke="#059669" stroke-width="7"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(0)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(32.7)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(65.4)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(98.1)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(130.9)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(163.6)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(196.3)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(229)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(261.8)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(294.5)"/>
+    <rect x="-5" y="-44" width="10" height="10" rx="2" transform="rotate(327.2)"/>
+    <circle r="29" fill="#FFFFFF"/>
+    <!-- Official green K3 safety cross -->
+    <rect x="-7" y="-21" width="14" height="42" rx="2.5" fill="#10B981"/>
+    <rect x="-21" y="-7" width="42" height="14" rx="2.5" fill="#10B981"/>
+  </g>
+</svg>

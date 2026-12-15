@@ -1,0 +1,15 @@
+@extends('layouts.app')
+
+@section('content')
+    @include('frontend.sections.hero')
+    @include('frontend.sections.kpi-stats')
+    @include('frontend.home-sections.profile-preview')
+    @include('frontend.home-sections.services-preview')
+    @include('frontend.home-sections.k3l-banner')
+    @include('frontend.home-sections.projects-preview')
+    @include('frontend.home-sections.equipments-preview')
+    @include('frontend.home-sections.partners-strip')
+    @include('frontend.sections.testimonials')
+    @include('frontend.home-sections.articles-preview')
+    @include('frontend.home-sections.cta-contact')
+@endsection

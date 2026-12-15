@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-brand-dark: #0B1526;
+    --color-brand-surface: #111E33;
+    --color-brand-accent: #10B981;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        color: #1E293B;
+        background-color: #FFFFFF;
+        -webkit-font-smoothing: antialiased;
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    ::selection {
+        background-color: #059669;
+        color: #FFFFFF;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* ==========================================================================
+   PAGE TRANSITION & SCROLL REVEAL MOTION SYSTEM
+   ========================================================================== */
+
+@keyframes abPageEnter {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes abHeroIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Note: animation intentionally omits fill-mode:forwards so transform resets cleanly to none (safe for fixed modals) */
+.ab-page-enter {
+    animation: abPageEnter 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.22s ease;
+}
+
+body.ab-navigating .ab-page-enter {
+    opacity: 0.45;
+}
+
+/* Top Emerald Navigation Progress Bar */
+#ab-nav-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, #10b981, #34d399, #059669);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+/* Scroll Progress Line under Top Edge on Long Pages */
+#ab-scroll-meter {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    z-index: 60;
+    pointer-events: none;
+    background: linear-gradient(90deg, #059669, #34d399);
+    transition: width 0.08s linear;
+}
+
+/* Hero Above-the-Fold Stagger */
+.ab-motion-ready .ab-hero-item {
+    animation: abHeroIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--ab-delay, 0ms);
+}
+
+/* Section & Card Scroll Reveal (Smooth Enter & Exit on Scroll Down/Up) */
+.ab-motion-ready .ab-reveal {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.98);
+    transition:
+        opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+    transition-delay: var(--ab-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.ab-motion-ready .ab-reveal[data-reveal-dir="top"] {
+    transform: translate3d(0, -30px, 0) scale(0.98);
+}
+
+.ab-motion-ready .ab-section-shell {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.985);
+    transition:
+        opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.ab-motion-ready .ab-section-shell[data-reveal-dir="top"] {
+    transform: translate3d(0, -32px, 0) scale(0.985);
+}
+
+.ab-motion-ready .ab-reveal.is-visible,
+.ab-motion-ready .ab-section-shell.is-visible {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+}
+
+.ab-motion-ready .ab-reveal.is-visible:hover {
+    transition-delay: 0ms;
+}
+
+/* Tactile Touch & Press Animations across Menus, Cards & Buttons */
+.ab-touchable {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s ease,
+        background-color 0.24s ease;
+}
+
+@media (hover: hover) {
+    .ab-touch-card.is-visible:hover {
+        transform: translate3d(0, -4px, 0);
+        box-shadow: 0 18px 34px -14px rgba(11, 21, 38, 0.14), 0 6px 14px -6px rgba(16, 185, 129, 0.14);
+    }
+}
+
+.ab-touch-card.is-visible:active,
+.ab-touch-card.is-visible.ab-touched {
+    transform: translate3d(0, 1px, 0) scale(0.982) !important;
+    box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.26) !important;
+    transition-delay: 0ms !important;
+}
+
+.ab-touch-btn:active,
+.ab-touch-btn.ab-touched {
+    transform: scale(0.96) !important;
+    transition-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .ab-page-enter,
+    .ab-motion-ready .ab-hero-item {
+        animation: none !important;
+    }
+    .ab-motion-ready .ab-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .ab-touchable,
+    .ab-touch-card,
+    .ab-touch-btn {
+        transition: none !important;
+        transform: none !important;
+    }
+}

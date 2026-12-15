@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#060D1A"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+  <path d="M220 580 L480 220 H720 L980 580 Z" fill="#132036" stroke="#34D399" stroke-width="4"/><line x1="600" y1="245" x2="600" y2="555" stroke="#34D399" stroke-width="6" stroke-dasharray="28 20"/>
+  <text x="100" y="660" text-anchor="start" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="18" font-weight="700" letter-spacing="3" fill="#34D399">ALAT BERAT</text>
+  <text x="100" y="660" dy="48" text-anchor="start" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">Excavator 20T & Vibro Roller</text>
+</svg>

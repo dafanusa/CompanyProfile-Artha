@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+
+class WebsiteSetting extends Model
+{
+    protected $fillable = [
+        'key',
+        'group',
+        'label',
+        'type',
+        'value',
+    ];
+
+    /** @var array<string, mixed>|null */
+    protected static ?array $memoizedAll = null;
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::clearCache());
+        static::deleted(fn () => static::clearCache());
+    }
+
+    public static function clearCache(): void
+    {
+        static::$memoizedAll = null;
+        Cache::forget('website_settings.all');
+    }
+
+    /**
+     * Retrieve all settings as an associative [key => value] array (cached).
+     *
+     * @return array<string, mixed>
+     */
+    public static function getAllKeyed(): array
+    {
+        if (static::$memoizedAll !== null) {
+            return static::$memoizedAll;
+        }
+
+        try {
+            $resolved = Cache::rememberForever('website_settings.all', function () {
+                if (! Schema::hasTable('website_settings')) {
+                    return [];
+                }
+
+                return static::query()
+                    ->get()
+                    ->mapWithKeys(function (self $setting) {
+                        $value = $setting->value;
+                        if ($setting->type === 'json' && is_string($value)) {
+                            $decoded = json_decode($value, true);
+                            $value = json_last_error() === JSON_ERROR_NONE ? $decoded : $value;
+                        } elseif ($setting->type === 'boolean') {
+                            $value = filter_var($value, FILTER_VALIDATE_BOOLEAN);
+                        }
+
+                        return [$setting->key => $value];
+                    })
+                    ->all();
+            });
+
+            return static::$memoizedAll = $resolved;
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Retrieve a single setting value by key.
+     */
+    public static function getValue(string $key, mixed $default = null): mixed
+    {
+        $settings = static::getAllKeyed();
+
+        return $settings[$key] ?? $default;
+    }
+
+    /**
+     * Retrieve settings filtered by group.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getGroup(string $group): array
+    {
+        return static::query()
+            ->where('group', $group)
+            ->pluck('value', 'key')
+            ->all();
+    }
+}
