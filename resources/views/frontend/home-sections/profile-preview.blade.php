@@ -1,5 +1,4 @@
 @php
-    $comproPdf = $settings['company_profile_pdf'] ?? 'docs/company-profile-pt-artha-buana-primacoal.pdf';
     $showcaseImage = file_exists(public_path('images/profile/profile-header-bg.jpg'))
         ? 'images/profile/profile-header-bg.jpg'
         : ($leadProfile->media_path ?: 'images/profile/sejarah-workshop.svg');
@@ -77,12 +76,6 @@
                         <span>{{ __('ui.buttons.see_profile') }}</span>
                         <span aria-hidden="true">→</span>
                     </a>
-                    @if($comproPdf)
-                        <a href="{{ asset($comproPdf) }}" target="_blank" rel="noopener"
-                           class="ab-touchable inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-emerald-50 text-[#0B1526] border border-slate-300 hover:border-emerald-400 text-sm font-bold transition-colors">
-                            {{ __('ui.buttons.download_compro') }}
-                        </a>
-                    @endif
                 </div>
             </div>
         </div>
