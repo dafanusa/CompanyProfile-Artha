@@ -82,50 +82,6 @@ Route::get('/stream-video', function () {
         default => 'video/mp4',
     };
 
-    $fileSize = filesize($fullPath);
-    $rangeHeader = request()->header('Range');
-
-    if ($rangeHeader && preg_match('/bytes=(\d+)-(\d*)/i', $rangeHeader, $matches)) {
-        $start = (int) $matches[1];
-        if ($start >= $fileSize) {
-            return response('', 416, [
-                'Content-Range' => "bytes */{$fileSize}",
-                'Accept-Ranges' => 'bytes',
-            ]);
-        }
-
-        // Cap each partial chunk at 1 MB so single-threaded PHP / ngrok never stalls on full-file flushes
-        $maxChunkBytes = 1048576;
-        $requestedEnd = $matches[2] !== '' ? (int) $matches[2] : ($fileSize - 1);
-        $end = min($requestedEnd, $fileSize - 1, $start + $maxChunkBytes - 1);
-        $length = $end - $start + 1;
-
-        return response()->stream(function () use ($fullPath, $start, $length) {
-            $fp = fopen($fullPath, 'rb');
-            if ($fp === false) {
-                return;
-            }
-            fseek($fp, $start);
-            $remaining = $length;
-            while ($remaining > 0 && ! feof($fp) && connection_status() === CONNECTION_NORMAL) {
-                $chunk = fread($fp, min(65536, $remaining));
-                if ($chunk === false || $chunk === '') {
-                    break;
-                }
-                echo $chunk;
-                flush();
-                $remaining -= strlen($chunk);
-            }
-            fclose($fp);
-        }, 206, [
-            'Content-Type' => $mime,
-            'Accept-Ranges' => 'bytes',
-            'Content-Length' => $length,
-            'Content-Range' => "bytes {$start}-{$end}/{$fileSize}",
-            'Cache-Control' => 'public, max-age=86400',
-        ]);
-    }
-
     return response()->file($fullPath, [
         'Content-Type' => $mime,
         'Accept-Ranges' => 'bytes',

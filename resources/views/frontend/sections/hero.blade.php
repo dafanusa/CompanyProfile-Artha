@@ -44,7 +44,7 @@
                    preload="auto"
                    fetchpriority="high"
                    aria-hidden="true"
-                   class="w-full h-full object-cover object-center opacity-100 brightness-[1.25] contrast-[1.03] saturate-[1.05]">
+                   class="w-full h-full object-cover object-center opacity-100">
                 <source src="{{ $heroVideoUrl }}" type="{{ $heroVideoMime }}">
             </video>
         @endif
@@ -52,7 +52,7 @@
 
     <!-- Upper Open Video Zone with Subtle Corner Experience Mark (Right-Middle, Unobtrusive) -->
     <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex justify-end">
-        <div class="hidden sm:inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#0B1526]/45 border border-white/15 backdrop-blur-md shadow-lg">
+        <div class="hidden sm:inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#0B1526]/75 border border-white/15 shadow-lg">
             <span class="text-2xl font-extrabold tracking-tight text-emerald-400 leading-none">12+</span>
             <div class="leading-tight border-l border-white/20 pl-3">
                 <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-300">{{ app()->getLocale() === 'en' ? 'Years Since 2014' : 'Tahun Sejak 2014' }}</span>
@@ -66,19 +66,19 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end">
             <!-- Bottom-Left: Bold Company Brand Title -->
             <div class="lg:col-span-7">
-                <div class="ab-hero-item inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B1526]/75 border border-emerald-400/45 backdrop-blur-md shadow-lg text-[11px] font-bold uppercase tracking-widest text-emerald-300 mb-3 sm:mb-4" style="--ab-delay: 40ms;">
+                <div class="ab-hero-item inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B1526]/80 border border-emerald-400/45 shadow-lg text-[11px] font-bold uppercase tracking-widest text-emerald-300 mb-3 sm:mb-4" style="--ab-delay: 40ms;">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>{{ $heroBadge }}</span>
                 </div>
 
-                <h1 class="ab-hero-item text-3xl sm:text-5xl lg:text-[50px] xl:text-[58px] font-extrabold tracking-tight leading-[1.06] text-white uppercase [filter:drop-shadow(0_3px_12px_rgba(11,21,38,0.9))]" style="--ab-delay: 110ms;">
+                <h1 class="ab-hero-item text-3xl sm:text-5xl lg:text-[50px] xl:text-[58px] font-extrabold tracking-tight leading-[1.06] text-white uppercase drop-shadow-md" style="--ab-delay: 110ms;">
                     {!! $renderedCompanyTitle !!}
                 </h1>
             </div>
 
             <!-- Bottom-Right: Corporate Overview Paragraph + Crisp Action Buttons -->
             <div class="lg:col-span-5 space-y-4">
-                <div class="ab-hero-item rounded-2xl bg-[#0B1526]/65 border border-white/15 backdrop-blur-md px-4 py-3.5 sm:px-5 sm:py-4 shadow-xl" style="--ab-delay: 180ms;">
+                <div class="ab-hero-item rounded-2xl bg-[#0B1526]/75 border border-white/15 px-4 py-3.5 sm:px-5 sm:py-4 shadow-xl" style="--ab-delay: 180ms;">
                     <p class="text-xs sm:text-sm lg:text-[15px] text-white font-medium leading-relaxed">
                         {{ $heroSubheadline }}
                     </p>
@@ -93,7 +93,7 @@
                         </svg>
                     </a>
                     <a href="{{ route('contact.index') }}"
-                       class="ab-touchable inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-lg bg-[#0B1526]/70 hover:bg-white text-white hover:text-[#0B1526] border border-white/30 font-bold text-xs sm:text-sm backdrop-blur-md shadow-lg transition-all hover:-translate-y-0.5">
+                       class="ab-touchable inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-lg bg-[#0B1526]/80 hover:bg-white text-white hover:text-[#0B1526] border border-white/30 font-bold text-xs sm:text-sm shadow-lg transition-all hover:-translate-y-0.5">
                         <span>{{ $secondaryCta }}</span>
                     </a>
                 </div>
@@ -151,14 +151,20 @@
 
                 heroVideo.addEventListener('timeupdate', enforceLoopWindow);
                 heroVideo.addEventListener('ended', rewindAndPlay);
-                heroVideo.addEventListener('canplay', function () {
-                    heroVideo.muted = true;
-                    if (heroVideo.paused) {
-                        heroVideo.play().catch(function () {});
-                    }
-                });
 
-                setInterval(enforceLoopWindow, 200);
+                if ('IntersectionObserver' in window) {
+                    const visObserver = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                if (heroVideo.paused) heroVideo.play().catch(function () {});
+                            } else {
+                                heroVideo.pause();
+                            }
+                        });
+                    }, { threshold: 0.05 });
+                    visObserver.observe(heroVideo);
+                }
+
                 heroVideo.play().catch(function () {});
             });
         </script>

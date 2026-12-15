@@ -49,8 +49,6 @@
                         }
                     });
 
-                    setInterval(enforceWindow, 250);
-
                     const preloadObserver = new IntersectionObserver((entries) => {
                         entries.forEach((entry) => {
                             if (entry.isIntersecting) {
@@ -97,7 +95,7 @@
                    muted
                    playsinline
                    preload="none"
-                   class="w-full h-full object-cover object-center brightness-110 contrast-[1.02]">
+                   class="w-full h-full object-cover object-center">
                 <source src="{{ $menuVideoUrl }}" type="{{ $menuVideoMime }}">
             </video>
 
