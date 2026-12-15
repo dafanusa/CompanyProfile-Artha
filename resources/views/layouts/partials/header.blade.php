@@ -336,13 +336,15 @@
 
                 <button type="button"
                         @click="mobileOpen = !mobileOpen"
-                        :class="(isHome && !scrolled && !mobileOpen) ? 'border-white/25 text-white hover:bg-white/15' : 'border-slate-200 text-slate-700 hover:bg-slate-100'"
-                        class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl border transition-colors"
+                        :class="mobileOpen
+                            ? 'bg-[#0B1526] text-white shadow-md'
+                            : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/25'"
+                        class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl border-0 transition-all cursor-pointer active:scale-95"
                         aria-label="Toggle navigation">
-                    <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
-                    <svg x-show="mobileOpen" x-cloak class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <svg x-show="mobileOpen" x-cloak class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                     </svg>
                 </button>
