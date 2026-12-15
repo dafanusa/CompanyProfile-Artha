@@ -1,9 +1,7 @@
 @php
     $rawVideoPath = ($settings['company_video_path'] ?? null) ?: ($siteSettings['company_video_path'] ?? 'videos/video artha.mp4');
-    $hasMenuVideo = $rawVideoPath && file_exists(public_path($rawVideoPath));
-    $menuVideoUrl = $hasMenuVideo
-        ? route('media.video', ['path' => ltrim($rawVideoPath, '/')])
-        : null;
+    $menuVideoUrl = ab_video_url($rawVideoPath);
+    $hasMenuVideo = $menuVideoUrl !== null;
     $menuVideoExt = $hasMenuVideo ? (strtolower(pathinfo($rawVideoPath, PATHINFO_EXTENSION)) ?: 'mp4') : 'mp4';
     $menuVideoMime = match ($menuVideoExt) {
         'webm' => 'video/webm',

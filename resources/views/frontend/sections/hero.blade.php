@@ -5,10 +5,8 @@
     $heroSubheadline = ab_tr($settings['hero_subheadline'] ?? 'ArthaBuana Primacoal hadir memberikan layanan konstruksi baja, teknik kelistrikan, sipil bangunan, dan pemeliharaan industri berkualitas tinggi dengan standar keselamatan (K3) dan profesionalisme terbaik di Indonesia Timur.');
     $heroBg = $settings['hero_background_image'] ?? 'images/hero/arthabuana-team-hero.jpg';
     $rawHeroVideo = $settings['company_video_path'] ?? 'videos/video artha.mp4';
-    $hasHeroVideo = $rawHeroVideo && file_exists(public_path($rawHeroVideo));
-    $heroVideoUrl = $hasHeroVideo
-        ? route('media.video', ['path' => ltrim($rawHeroVideo, '/')])
-        : null;
+    $heroVideoUrl = ab_video_url($rawHeroVideo);
+    $hasHeroVideo = $heroVideoUrl !== null;
     $heroVideoExt = $hasHeroVideo ? (strtolower(pathinfo($rawHeroVideo, PATHINFO_EXTENSION)) ?: 'mp4') : 'mp4';
     $heroVideoMime = match ($heroVideoExt) {
         'webm' => 'video/webm',
@@ -41,8 +39,7 @@
                    muted
                    loop
                    playsinline
-                   preload="auto"
-                   fetchpriority="high"
+                   preload="metadata"
                    aria-hidden="true"
                    class="w-full h-full object-cover object-center opacity-100">
                 <source src="{{ $heroVideoUrl }}" type="{{ $heroVideoMime }}">

@@ -3,7 +3,7 @@
     $videoTitle = ab_tr($settings['company_video_title'] ?? 'Mengenal Lebih Dekat PT Artha Buana Primacoal');
     $videoPoster = $settings['hero_background_image'] ?? 'images/hero/arthabuana-team-hero.jpg';
 
-    $videoUrl = route('media.video', ['path' => ltrim($rawVideoPath, '/')]);
+    $videoUrl = ab_video_url($rawVideoPath) ?? route('media.video', ['path' => ltrim($rawVideoPath, '/')]);
     $videoExt = strtolower(pathinfo($rawVideoPath, PATHINFO_EXTENSION)) ?: 'mp4';
     $videoMime = match ($videoExt) {
         'webm' => 'video/webm',
