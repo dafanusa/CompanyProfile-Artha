@@ -9,20 +9,20 @@
     $currentLocale = app()->getLocale();
 
     $isCompanyActive = request()->routeIs('profile.*', 'hse.*');
-    $isServiceActive = request()->routeIs('services.*', 'equipments.*', 'careers.*');
+    $isServiceActive = request()->routeIs('services.*', 'equipments.*');
 
     $isHomeTransparent = request()->routeIs('home');
 
     $navClass = function (bool $active) use ($isHomeTransparent) {
         if ($isHomeTransparent) {
             return $active
-                ? 'inline-flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl whitespace-nowrap transition-all'
-                : 'inline-flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl whitespace-nowrap transition-all';
+                ? 'inline-flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 2xl:px-3.5 py-2 rounded-xl whitespace-nowrap transition-all'
+                : 'inline-flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 2xl:px-3.5 py-2 rounded-xl whitespace-nowrap transition-all';
         }
 
         return $active
-            ? 'inline-flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 whitespace-nowrap transition-all'
-            : 'inline-flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/70 whitespace-nowrap transition-all';
+            ? 'inline-flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 2xl:px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 whitespace-nowrap transition-all'
+            : 'inline-flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 2xl:px-3.5 py-2 rounded-xl text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/70 whitespace-nowrap transition-all';
     };
 
     $dropdownItemClass = fn (string $pattern) => request()->routeIs($pattern)
@@ -120,7 +120,7 @@
     class="{{ $isHomeTransparent ? 'relative z-40 transition-all duration-300' : 'sticky top-0 z-40 transition-all duration-300' }}"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16 sm:h-18 xl:h-20 gap-2 xl:gap-4">
+        <div class="flex items-center justify-between h-16 sm:h-18 xl:h-20 gap-1.5 xl:gap-3">
             <!-- Brand Left -->
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 xl:gap-3 group shrink-0">
                 @if($companyLogo)
@@ -142,8 +142,8 @@
                 </div>
             </a>
 
-            <!-- Center Horizontal Nav (5 Menus - Fluid Sizing for All Laptop Widths) -->
-            <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1.5 2xl:gap-2 text-[12.5px] xl:text-sm font-semibold">
+            <!-- Center Horizontal Nav (6 Menus - Fluid Sizing for All Laptop Widths) -->
+            <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1 2xl:gap-1.5 text-[12px] xl:text-[13.5px] 2xl:text-sm font-semibold">
                 <!-- 1. Beranda -->
                 <a href="{{ route('home') }}"
                    @if($isHomeTransparent)
@@ -255,17 +255,6 @@
                                     <span class="block text-[11px] text-slate-500 mt-0.5">{{ __('ui.nav.equipment_sub') }}</span>
                                 </div>
                             </a>
-                            <a href="{{ route('careers.index') }}" class="{{ $dropdownItemClass('careers.*') }}">
-                                <span class="w-9 h-9 rounded-xl bg-[#0B1526] text-emerald-400 flex items-center justify-center shrink-0">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                    </svg>
-                                </span>
-                                <div>
-                                    <span class="block text-sm font-extrabold leading-tight">{{ __('ui.nav.careers') }}</span>
-                                    <span class="block text-[11px] text-slate-500 mt-0.5">{{ __('ui.nav.careers_sub') }}</span>
-                                </div>
-                            </a>
                         </div>
                     </div>
                 </div>
@@ -290,6 +279,17 @@
                    @endif
                    class="{{ $navClass(request()->routeIs('articles.*')) }}">
                     {{ __('ui.nav.articles') }}
+                </a>
+
+                <!-- 6. Karir -->
+                <a href="{{ route('careers.index') }}"
+                   @if($isHomeTransparent)
+                   :class="scrolled
+                        ? '{{ request()->routeIs('careers.*') ? 'bg-emerald-50 text-emerald-700 font-bold border border-emerald-200' : 'text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/70' }}'
+                        : '{{ request()->routeIs('careers.*') ? 'text-white font-bold bg-white/15 border border-white/25' : 'text-white/90 hover:text-white hover:bg-white/10' }}'"
+                   @endif
+                   class="{{ $navClass(request()->routeIs('careers.*')) }}">
+                    {{ __('ui.nav.careers') }}
                 </a>
             </nav>
 
@@ -452,17 +452,6 @@
                             <span class="block text-[11px] font-normal text-slate-500 mt-0.5">{{ __('ui.nav.equipment_sub') }}</span>
                         </span>
                     </a>
-                    <a @click="mobileOpen = false" href="{{ route('careers.index') }}" class="{{ $dropdownItemClass('careers.*') }} !p-2.5">
-                        <span class="w-8 h-8 rounded-lg bg-[#0B1526] text-emerald-400 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                            </svg>
-                        </span>
-                        <span class="block">
-                            <span class="block text-sm font-bold leading-tight">{{ __('ui.nav.careers') }}</span>
-                            <span class="block text-[11px] font-normal text-slate-500 mt-0.5">{{ __('ui.nav.careers_sub') }}</span>
-                        </span>
-                    </a>
                 </div>
             </div>
 
@@ -474,6 +463,11 @@
             <!-- 5. Artikel -->
             <a @click="mobileOpen = false" href="{{ route('articles.index') }}" class="{{ $mobileNavClass('articles.*') }}">
                 {{ __('ui.nav.articles') }}
+            </a>
+
+            <!-- 6. Karir -->
+            <a @click="mobileOpen = false" href="{{ route('careers.index') }}" class="{{ $mobileNavClass('careers.*') }}">
+                {{ __('ui.nav.careers') }}
             </a>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
