@@ -17,10 +17,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'superadminabp@primacoal.co.id'],
+            ['email' => 'Superadmin@primacoal.com'],
             [
                 'name' => 'Super Admin Artha Buana',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('SuperadminArtha2026@'),
                 'role' => User::ROLE_SUPER_ADMIN,
                 'job_title' => 'Super Admin',
                 'is_active' => true,
@@ -29,10 +29,10 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'adminabp@primacoal.co.id'],
+            ['email' => 'Admin@primacoal.com'],
             [
                 'name' => 'Admin Operasional ABP',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('Adminarthabuana@2026'),
                 'role' => User::ROLE_ADMIN,
                 'job_title' => 'Admin Operasional',
                 'is_active' => true,

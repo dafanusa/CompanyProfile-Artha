@@ -22,20 +22,20 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'username.required' => 'Username wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
         $remember = $request->boolean('remember');
+        $matchedUser = \App\Models\User::whereRaw('LOWER(email) = ?', [strtolower(trim($credentials['username']))])->first();
 
-        if (! Auth::attempt($credentials, $remember)) {
+        if (! $matchedUser || ! Auth::attempt(['email' => $matchedUser->email, 'password' => $credentials['password']], $remember)) {
             return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Email atau kata sandi tidak sesuai.']);
+                ->withInput($request->only('username'))
+                ->withErrors(['username' => 'Username atau kata sandi tidak sesuai.']);
         }
 
         $user = Auth::user();
@@ -43,8 +43,8 @@ class AuthController extends Controller
             Auth::logout();
 
             return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Akun Anda tidak diizinkan mengakses panel admin.']);
+                ->withInput($request->only('username'))
+                ->withErrors(['username' => 'Akun Anda tidak diizinkan mengakses panel admin.']);
         }
 
         $request->session()->regenerate();
