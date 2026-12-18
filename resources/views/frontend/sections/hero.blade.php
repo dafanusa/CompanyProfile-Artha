@@ -3,7 +3,9 @@
     $heroBadge = ab_tr($settings['hero_badge'] ?? 'EP&C Contractor • Timika, Papua Tengah');
     $heroHeadline = ab_tr($settings['hero_headline'] ?? 'Mitra Terpercaya Rekayasa Konstruksi & Infrastruktur Industri');
     $heroSubheadline = ab_tr($settings['hero_subheadline'] ?? 'ArthaBuana Primacoal hadir memberikan layanan konstruksi baja, teknik kelistrikan, sipil bangunan, dan pemeliharaan industri berkualitas tinggi dengan standar keselamatan (K3) dan profesionalisme terbaik di Indonesia Timur.');
-    $heroBg = $settings['hero_background_image'] ?? 'images/hero/arthabuana-team-hero.jpg';
+    $heroPoster = asset(is_file(public_path('images/hero/hero.webp'))
+        ? 'images/hero/hero.webp'
+        : (($settings['hero_background_image'] ?? null) ?: 'images/hero/arthabuana-team-hero.jpg'));
     $rawHeroVideo = $settings['company_video_path'] ?? 'videos/video artha.mp4';
     $heroVideoUrl = ab_video_url($rawHeroVideo);
     $hasHeroVideo = $heroVideoUrl !== null;
@@ -29,22 +31,40 @@
         : e($companyDisplay);
 @endphp
 
-<!-- 3. FULL-VIEWPORT VIDEO HERO (FULL BLEED FROM Y=0 + PAL-STYLE TRANSPARENT OVERLAY + ARTHA BUANA IDENTITY) -->
+@push('styles')
+    <link rel="preload" as="image" href="{{ $heroPoster }}" fetchpriority="high">
+    <style>
+        #ab-hero-photo { transition: opacity 400ms ease; }
+        #ab-hero-photo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgb(11 21 38 / 28%), transparent 35%, rgb(11 21 38 / 52%));
+        }
+        #ab-hero-video.is-playing + #ab-hero-photo { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) {
+            #ab-hero-photo { transition: none; }
+        }
+    </style>
+@endpush
+
 <section id="beranda" class="relative pt-28 sm:pt-32 bg-[#0B1526] text-white overflow-hidden min-h-screen flex flex-col justify-between">
-    <!-- Pure Bright Full-Bleed Background Video (No Navy Overlay) -->
     <div class="absolute inset-0 bg-[#0B1526]">
         @if($heroVideoUrl)
             <video id="ab-hero-video"
-                   autoplay
+                   poster="{{ $heroPoster }}"
                    muted
-                   loop
                    playsinline
-                   preload="metadata"
+                   preload="auto"
                    aria-hidden="true"
                    class="w-full h-full object-cover object-center opacity-100">
                 <source src="{{ $heroVideoUrl }}" type="{{ $heroVideoMime }}">
             </video>
         @endif
+        <div id="ab-hero-photo" aria-hidden="true" class="absolute inset-0 pointer-events-none">
+            <img src="{{ $heroPoster }}" alt="" width="1600" height="900" fetchpriority="high"
+                 class="w-full h-full object-cover object-center">
+        </div>
     </div>
 
     <!-- Upper Open Video Zone with Subtle Corner Experience Mark (Right-Middle, Unobtrusive) -->
@@ -125,44 +145,73 @@
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 const heroVideo = document.getElementById('ab-hero-video');
-                if (!heroVideo) return;
+                const photo = document.querySelector('#ab-hero-photo img');
+                if (!heroVideo || !photo) return;
 
-                const MAX_SECONDS = 35;
-                heroVideo.defaultMuted = true;
+                const PHOTO_MS = 4000;
+                const VIDEO_SECONDS = 35;
+                let inView = !('IntersectionObserver' in window);
+                let showingPhoto = true;
+                let photoTimer;
                 heroVideo.muted = true;
 
-                const rewindAndPlay = function () {
-                    try {
-                        heroVideo.currentTime = 0;
-                    } catch (e) {}
-                    if (heroVideo.paused) {
-                        heroVideo.play().catch(function () {});
-                    }
-                };
-
-                const enforceLoopWindow = function () {
-                    if (heroVideo.currentTime >= MAX_SECONDS) {
-                        rewindAndPlay();
-                    }
-                };
-
-                heroVideo.addEventListener('timeupdate', enforceLoopWindow);
-                heroVideo.addEventListener('ended', rewindAndPlay);
-
-                if ('IntersectionObserver' in window) {
-                    const visObserver = new IntersectionObserver(function (entries) {
-                        entries.forEach(function (entry) {
-                            if (entry.isIntersecting) {
-                                if (heroVideo.paused) heroVideo.play().catch(function () {});
-                            } else {
-                                heroVideo.pause();
-                            }
-                        });
-                    }, { threshold: 0.05 });
-                    visObserver.observe(heroVideo);
+                const showPhoto = () => heroVideo.classList.remove('is-playing');
+                function playVideo() {
+                    heroVideo.play().catch(error => {
+                        if (error.name !== 'AbortError') showPhoto();
+                    });
                 }
 
-                heroVideo.play().catch(function () {});
+                function syncPlayback() {
+                    clearTimeout(photoTimer);
+                    if (!inView || document.hidden) {
+                        heroVideo.pause();
+                        return;
+                    }
+                    if (!showingPhoto) {
+                        if (heroVideo.paused) playVideo();
+                        return;
+                    }
+
+                    // Count from image load, and keep the last video frame under the fade.
+                    if (!photo.complete) return;
+                    photoTimer = setTimeout(() => {
+                        showingPhoto = false;
+                        if (heroVideo.currentTime > 0) heroVideo.currentTime = 0;
+                        playVideo();
+                    }, photo.naturalWidth ? PHOTO_MS : 0);
+                }
+
+                function startPhotoBreak() {
+                    if (showingPhoto) return;
+                    showingPhoto = true;
+                    heroVideo.pause();
+                    showPhoto();
+                    syncPlayback();
+                }
+
+                heroVideo.addEventListener('playing', () => {
+                    if (!showingPhoto) heroVideo.classList.add('is-playing');
+                });
+                heroVideo.addEventListener('timeupdate', () => {
+                    if (heroVideo.currentTime >= VIDEO_SECONDS) startPhotoBreak();
+                });
+                heroVideo.addEventListener('ended', startPhotoBreak);
+                heroVideo.addEventListener('error', showPhoto, true);
+                heroVideo.addEventListener('emptied', showPhoto);
+                photo.addEventListener('load', syncPlayback, { once: true });
+                photo.addEventListener('error', syncPlayback, { once: true });
+                document.addEventListener('visibilitychange', syncPlayback);
+
+                if ('IntersectionObserver' in window) {
+                    const observer = new IntersectionObserver(([entry]) => {
+                        inView = entry.isIntersecting;
+                        syncPlayback();
+                    });
+                    observer.observe(heroVideo);
+                } else {
+                    syncPlayback();
+                }
             });
         </script>
     @endpush
