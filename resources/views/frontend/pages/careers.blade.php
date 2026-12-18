@@ -419,7 +419,7 @@
 
                         <div>
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                                {{ $isEn ? 'Upload CV / Resume (PDF, DOC, DOCX - Max 5 MB)' : 'Unggah CV / Daftar Riwayat Hidup (PDF, DOC, DOCX - Maks. 5 MB)' }}
+                                {{ $isEn ? 'Upload CV / Resume (PDF, DOC, DOCX - Max 10 MB)' : 'Unggah CV / Daftar Riwayat Hidup (PDF, DOC, DOCX - Maks. 10 MB)' }}
                             </label>
                             <input type="file" name="cv" accept=".pdf,.doc,.docx"
                                    class="block w-full text-xs text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-dashed border-slate-300 rounded-xl p-2 bg-[#F8FAFC]">

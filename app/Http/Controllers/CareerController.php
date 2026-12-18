@@ -46,7 +46,7 @@ class CareerController extends Controller
             'email' => ['required', 'email:rfc', 'max:150'],
             'domicile' => ['nullable', 'string', 'max:150'],
             'experience_summary' => ['required', 'string', 'max:3000'],
-            'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
         ], [
             'full_name.required' => 'Nama lengkap wajib diisi.',
             'phone.required' => 'Nomor HP / WhatsApp wajib diisi.',
@@ -55,7 +55,9 @@ class CareerController extends Controller
             'email.email' => 'Format email tidak valid.',
             'experience_summary.required' => 'Ringkasan pengalaman & keahlian wajib diisi.',
             'cv.mimes' => 'File CV harus berformat PDF, DOC, atau DOCX.',
-            'cv.max' => 'Ukuran file CV maksimal 5 MB.',
+            'cv.max' => app()->getLocale() === 'en'
+                ? 'The CV file must not exceed 10 MB.'
+                : 'Ukuran file CV maksimal 10 MB.',
         ]);
 
         $career = ! empty($validated['career_id']) ? Career::find($validated['career_id']) : null;

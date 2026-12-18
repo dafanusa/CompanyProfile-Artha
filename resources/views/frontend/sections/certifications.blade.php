@@ -16,95 +16,145 @@
     ]);
 @endphp
 
-<!-- 4. SECTION SERTIFIKASI & KUALIFIKASI (DENGAN MODAL PREVIEW DETAIL) -->
-<section class="bg-white pt-14 pb-16 border-b border-slate-200"
+@push('styles')
+    <style>
+        /* Keep the layout stable even when the host serves an older Tailwind build. */
+        .ab-cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+            gap: 1.125rem;
+        }
+        .ab-cert-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 1.125rem;
+            overflow-wrap: anywhere;
+        }
+        .ab-cert-logo {
+            flex: 0 0 60px;
+            width: 60px;
+            height: 60px;
+            display: grid;
+            place-items: center;
+            object-fit: contain;
+        }
+        .ab-cert-code {
+            min-width: 0;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            background: #e8eef5;
+            font-size: 0.6875rem;
+            line-height: 1.5;
+            font-variant-numeric: tabular-nums;
+        }
+        .ab-cert-card .ab-cert-arrow {
+            width: 16px;
+            height: 16px;
+            flex: none;
+        }
+        .ab-cert-dialog {
+            margin: auto;
+            width: min(32rem, 100% - 2rem);
+            max-height: 90vh;
+            max-height: 90dvh;
+            overflow-y: auto;
+            overflow-wrap: anywhere;
+            overscroll-behavior: contain;
+        }
+        .ab-cert-dialog::backdrop {
+            background: rgb(11 21 38 / 80%);
+        }
+    </style>
+@endpush
+
+<section class="bg-white py-12 sm:py-16 border-b border-slate-200"
          x-data="{
             certs: @js($certListJson),
-            modalOpen: false,
             activeCert: null,
             openCert(id) {
-                this.activeCert = this.certs[id] || null;
-                if (this.activeCert) {
-                    this.modalOpen = true;
-                    document.body.classList.add('overflow-hidden');
-                }
-            },
-            closeCert() {
-                this.modalOpen = false;
-                document.body.classList.remove('overflow-hidden');
+                this.activeCert = this.certs[id];
+                this.$nextTick(() => this.$refs.detail.showModal());
+                document.body.classList.add('overflow-hidden');
             }
-         }"
-         @keydown.window.escape="if (modalOpen) closeCert()"
->
+         }">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-8">
-            <div class="lg:col-span-5">
-                <span class="text-xs uppercase tracking-widest font-semibold text-emerald-600">{{ $eyebrow }}</span>
-                <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1526]">
-                    {{ $title }}
-                </h2>
-                <p class="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {{ $description }}
-                </p>
+        <header class="max-w-4xl mx-auto text-center">
+            <div class="flex items-center justify-center gap-3 text-xs uppercase tracking-widest font-bold text-emerald-700">
+                <span class="h-px w-4 sm:w-8 bg-emerald-300"></span>
+                {{ $eyebrow }}
+                <span class="h-px w-4 sm:w-8 bg-emerald-300"></span>
             </div>
+            <h2 class="mt-3 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-balance text-[#0B1526]">
+                {{ $title }}
+            </h2>
+            <p class="mt-3 max-w-3xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed text-pretty">
+                {{ $description }}
+            </p>
+        </header>
 
-            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                @foreach($certifications as $cert)
-                    <button type="button"
-                            @click="openCert({{ $cert->id }})"
-                            class="group text-left rounded-2xl bg-[#F8FAFC] hover:bg-white border border-slate-200 hover:border-emerald-400 p-4 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between overflow-hidden h-full cursor-pointer">
-                        <div class="w-full min-w-0">
-                            <div class="mb-3">
-                                @if($cert->badge_image)
-                                    <img src="{{ asset($cert->badge_image) }}" alt="{{ $cert->name }}" class="h-12 w-12 object-contain rounded-xl bg-white border border-slate-200 p-1 shadow-2xs">
-                                @else
-                                    <span class="w-12 h-12 rounded-xl bg-[#0B1526] text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
-                                        <x-icon name="shield-check" class="w-5 h-5" />
-                                    </span>
-                                @endif
-                            </div>
+        <div class="ab-cert-grid grid mt-8 sm:mt-10">
+            @foreach($certifications as $cert)
+                <button type="button" aria-haspopup="dialog"
+                        @click="openCert({{ $cert->id }})"
+                        class="ab-cert-card group rounded-2xl bg-slate-50 border border-slate-200 text-left shadow-sm cursor-pointer transition hover:bg-white hover:border-emerald-400 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600">
+                    <span class="flex items-center justify-between gap-3 w-full">
+                        @if($cert->badge_image)
+                            <img src="{{ asset($cert->badge_image) }}" alt="" loading="lazy" width="60" height="60"
+                                 class="ab-cert-logo rounded-xl bg-white border border-slate-200 p-1.5">
+                        @else
+                            <span class="ab-cert-logo rounded-xl bg-[#0B1526] text-emerald-400">
+                                <x-icon name="shield-check" width="28" height="28" class="w-7 h-7" aria-hidden="true" />
+                            </span>
+                        @endif
 
-                            @if($cert->code)
-                                <span class="inline-block max-w-full truncate text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-slate-200/75 text-slate-700 mb-2">{{ $cert->code }}</span>
-                            @endif
+                        @if($cert->code)
+                            <span class="ab-cert-code font-bold text-slate-700">
+                                {{ $cert->code }}
+                            </span>
+                        @endif
+                    </span>
 
-                            <div class="text-sm font-extrabold text-[#0B1526] leading-snug group-hover:text-emerald-700 transition-colors">{{ ab_tr($cert->name) }}</div>
-                            @if($cert->issuer)
-                                <div class="text-[11px] text-slate-500 mt-1 leading-snug line-clamp-2">{{ ab_tr($cert->issuer) }}</div>
-                            @endif
-                        </div>
+                    <span class="mt-4 mb-4 w-full">
+                        <span class="block text-base font-extrabold leading-snug text-[#0B1526] group-hover:text-emerald-700">
+                            {{ ab_tr($cert->name) }}
+                        </span>
+                        @if($cert->issuer)
+                            <span class="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-600">{{ ab_tr($cert->issuer) }}</span>
+                        @endif
+                    </span>
 
-                        <div class="mt-3 pt-2 border-t border-slate-200/60 w-full text-[11px] font-bold text-emerald-600 opacity-85 group-hover:opacity-100">
-                            {{ __('ui.buttons.detail') }} ↗
-                        </div>
-                    </button>
-                @endforeach
-            </div>
+                    <span class="mt-auto w-full pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-emerald-700">
+                        {{ __('ui.buttons.detail') }}
+                        <svg aria-hidden="true" width="16" height="16" class="ab-cert-arrow transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-7-7 7 7-7 7"/>
+                        </svg>
+                    </span>
+                </button>
+            @endforeach
         </div>
     </div>
 
-    <!-- Modal Preview Detail Sertifikat -->
-    <div x-show="modalOpen"
-         x-cloak
-         x-transition.opacity
-         class="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1526]/80 backdrop-blur-sm p-4">
-        <div @click.outside="closeCert()"
-             class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+    <dialog x-ref="detail" aria-labelledby="certification-name"
+            @click.self="$refs.detail.close()"
+            @close="document.body.classList.remove('overflow-hidden')"
+            class="ab-cert-dialog fixed rounded-2xl bg-white shadow-2xl">
+        <div>
             <div class="bg-[#0B1526] text-white px-6 py-5 flex items-start justify-between gap-4">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <template x-if="activeCert?.badge_image">
-                        <img :src="activeCert.badge_image" :alt="activeCert?.name" class="w-12 h-12 rounded-xl bg-white p-1 object-contain shrink-0">
+                        <img :src="activeCert.badge_image" :alt="activeCert?.name" width="48" height="48" class="w-12 h-12 rounded-xl bg-white p-1 object-contain shrink-0">
                     </template>
-                    <div>
+                    <div class="min-w-0">
                         <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">{{ __('ui.cert_modal.title') }}</span>
-                        <h3 class="mt-1 text-xl font-extrabold text-white" x-text="activeCert?.name"></h3>
+                        <h3 id="certification-name" class="mt-1 text-lg sm:text-xl font-extrabold text-white" x-text="activeCert?.name"></h3>
                     </div>
                 </div>
-                <button type="button" @click="closeCert()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0">✕</button>
+                <button type="button" aria-label="{{ __('ui.cert_modal.close') }}" @click="$refs.detail.close()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0">✕</button>
             </div>
 
             <div class="p-6 space-y-4 text-sm">
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">{{ __('ui.cert_modal.code') }}</span>
                         <span class="font-extrabold text-[#0B1526]" x-text="activeCert?.code"></span>
@@ -120,7 +170,7 @@
                     <span class="font-bold text-[#0B1526]" x-text="activeCert?.issuer"></span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">{{ __('ui.cert_modal.valid_until') }}</span>
                         <span class="font-bold text-[#0B1526]" x-text="activeCert?.valid_until"></span>
@@ -135,10 +185,10 @@
             </div>
 
             <div class="px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 flex justify-end">
-                <button type="button" @click="closeCert()" class="px-5 py-2.5 rounded-xl bg-[#0B1526] hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer">
+                <button type="button" @click="$refs.detail.close()" class="px-5 py-2.5 rounded-xl bg-[#0B1526] hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer">
                     {{ __('ui.cert_modal.close') }}
                 </button>
             </div>
         </div>
-    </div>
+    </dialog>
 </section>
