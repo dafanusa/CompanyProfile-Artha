@@ -114,30 +114,29 @@
         </div>
     </section>
 
-    @include('frontend.sections.menu-video-banner')
-
-    <!-- Open Positions Explorer & Direct Application -->
-    <section class="py-14 sm:py-16 bg-[#F8FAFC] border-y border-slate-200"
-             x-data="{
-                activeDept: @js($activeDepartment ?: 'ALL'),
-                searchQuery: '',
-                expandedId: @js($careers->first()?->id),
-                selectedCareerId: @js(old('career_id', $careers->first()?->id ?? '')),
-                choosePosition(careerId) {
-                    this.selectedCareerId = String(careerId);
-                    const formEl = document.getElementById('lamaran-karir');
-                    if (formEl) {
-                        formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                },
-                matches(dept, title, summary) {
-                    const deptOk = this.activeDept === 'ALL' || dept === this.activeDept;
-                    const q = this.searchQuery.trim().toLowerCase();
-                    const textOk = !q || title.toLowerCase().includes(q) || summary.toLowerCase().includes(q) || dept.toLowerCase().includes(q);
-                    return deptOk && textOk;
+    <!-- Open Positions Explorer, Video Banner & Direct Application -->
+    <div x-data="{
+            activeDept: @js($activeDepartment ?: 'ALL'),
+            searchQuery: '',
+            expandedId: @js($careers->first()?->id),
+            selectedCareerId: @js(old('career_id', $careers->first()?->id ?? '')),
+            choosePosition(careerId) {
+                this.selectedCareerId = String(careerId);
+                const formEl = document.getElementById('lamaran-karir');
+                if (formEl) {
+                    formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
-             }">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            },
+            matches(dept, title, summary) {
+                const deptOk = this.activeDept === 'ALL' || dept === this.activeDept;
+                const q = this.searchQuery.trim().toLowerCase();
+                const textOk = !q || title.toLowerCase().includes(q) || summary.toLowerCase().includes(q) || dept.toLowerCase().includes(q);
+                return deptOk && textOk;
+            }
+         }">
+        <!-- Open Positions Explorer -->
+        <section class="py-14 sm:py-16 bg-[#F8FAFC] border-y border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Header + Search + Department Filter -->
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
                 <div>
@@ -149,8 +148,8 @@
                     </h2>
                     <p class="mt-2 text-sm text-slate-600 max-w-2xl">
                         {{ $isEn
-                            ? 'Select an open role to inspect responsibilities and qualifications, then submit your CV directly below.'
-                            : 'Pilih posisi yang sesuai untuk melihat rincian tanggung jawab dan kualifikasi, lalu kirim lamaran langsung di bawah ini.' }}
+                            ? 'Review the required documents and qualifications for your preferred role, then apply below.'
+                            : 'Periksa berkas lamaran dan kualifikasi untuk posisi yang Anda minati, lalu kirim lamaran melalui formulir di bawah.' }}
                     </p>
                 </div>
 
@@ -187,7 +186,7 @@
                              x-transition
                              class="rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden">
                         <div class="p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                            <div class="space-y-2.5 max-w-3xl">
+                            <div class="space-y-2.5 min-w-0 max-w-3xl">
                                 <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                                     <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 uppercase tracking-wider">
                                         {{ ab_tr($job->department) }}
@@ -206,9 +205,13 @@
                                     {{ ab_tr($job->title) }}
                                 </h3>
 
-                                <p class="text-sm text-slate-600 leading-relaxed">
-                                    {{ ab_tr($job->summary) }}
-                                </p>
+                                @if($job->application_documents)
+                                    @include('frontend.sections.career-documents', ['documents' => $job->application_documents])
+                                @endif
+
+                                @if($job->summary)
+                                    <p class="text-sm text-slate-600 leading-relaxed">{{ ab_tr($job->summary) }}</p>
+                                @endif
 
                                 <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold text-slate-500 pt-1">
                                     <span class="inline-flex items-center gap-1.5">
@@ -230,11 +233,15 @@
                             </div>
 
                             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-                                <button type="button"
-                                        @click="expandedId = expandedId === {{ $job->id }} ? null : {{ $job->id }}"
-                                        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B1526] text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap">
-                                    <span x-text="expandedId === {{ $job->id }} ? '{{ $isEn ? 'Hide Details' : 'Tutup Detail' }}' : '{{ $isEn ? 'View Details' : 'Lihat Detail' }}'"></span>
-                                </button>
+                                @if($job->requirements)
+                                    <button type="button"
+                                            @click="expandedId = expandedId === {{ $job->id }} ? null : {{ $job->id }}"
+                                            :aria-expanded="expandedId === {{ $job->id }}"
+                                            aria-controls="qualifications-{{ $job->id }}"
+                                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B1526] text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap">
+                                        <span x-text="expandedId === {{ $job->id }} ? '{{ $isEn ? 'Hide Details' : 'Tutup Detail' }}' : '{{ $isEn ? 'View Details' : 'Lihat Detail' }}'"></span>
+                                    </button>
+                                @endif
                                 <button type="button"
                                         @click="choosePosition({{ $job->id }})"
                                         class="ab-touchable px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer whitespace-nowrap">
@@ -243,45 +250,19 @@
                             </div>
                         </div>
 
-                        <!-- Expandable Job Responsibilities & Requirements -->
-                        <div x-show="expandedId === {{ $job->id }}"
-                             x-cloak
-                             x-transition
-                             class="px-6 sm:px-7 pb-6 pt-5 border-t border-slate-100 bg-[#F8FAFC] grid grid-cols-1 md:grid-cols-2 gap-6">
-                            @if(is_array($job->responsibilities) && count($job->responsibilities) > 0)
-                                <div>
-                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#0B1526] mb-3">
-                                        {{ $isEn ? 'Key Responsibilities' : 'Tanggung Jawab Utama' }}
-                                    </h4>
-                                    <ul class="space-y-2">
-                                        @foreach($job->responsibilities as $resp)
-                                            <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                                                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
-                                                </span>
-                                                <span>{{ ab_tr($resp) }}</span>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-
-                            @if(is_array($job->requirements) && count($job->requirements) > 0)
-                                <div>
-                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#0B1526] mb-3">
-                                        {{ $isEn ? 'Qualifications & Requirements' : 'Kualifikasi & Persyaratan' }}
-                                    </h4>
-                                    <ul class="space-y-2">
-                                        @foreach($job->requirements as $req)
-                                            <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                                                <span class="w-5 h-5 rounded-full bg-[#0B1526] text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold">•</span>
-                                                <span>{{ ab_tr($req) }}</span>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-                        </div>
+                        @if($job->requirements)
+                            <div id="qualifications-{{ $job->id }}" x-show="expandedId === {{ $job->id }}"
+                                 x-cloak x-transition class="px-6 sm:px-7 pb-6 pt-5 border-t border-slate-100 bg-[#F8FAFC]">
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#0B1526] mb-3">
+                                    {{ $isEn ? 'Qualifications & Requirements' : 'Kualifikasi & Persyaratan' }}
+                                </h4>
+                                <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed marker:text-emerald-600">
+                                    @foreach($job->requirements as $req)
+                                        <li>{{ ab_tr($req) }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                     </article>
                 @empty
                     <div class="rounded-2xl bg-white border border-slate-200 p-10 text-center text-slate-500">
@@ -289,9 +270,15 @@
                     </div>
                 @endforelse
             </div>
+        </div>
+        </section>
 
-            <!-- Application Form Section -->
-            <div id="lamaran-karir" class="mt-16 scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        @include('frontend.sections.menu-video-banner')
+
+        <!-- Application Form Section -->
+        <section id="lamaran-karir" class="py-14 sm:py-16 bg-[#F8FAFC] border-b border-slate-200 scroll-mt-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
                 <!-- Left Recruitment Process Card -->
                 <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#0B1526] via-[#0F1E36] to-[#083024] text-white p-7 sm:p-9 shadow-xl border border-slate-800 flex flex-col justify-between">
                     <div class="space-y-5">
@@ -373,6 +360,14 @@
                             </select>
                         </div>
 
+                        @foreach($allCareers as $position)
+                            @if($position->application_documents)
+                                <div x-cloak x-show="String(selectedCareerId) === '{{ $position->id }}'">
+                                    @include('frontend.sections.career-documents', ['documents' => $position->application_documents])
+                                </div>
+                            @endif
+                        @endforeach
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -437,6 +432,7 @@
                     </form>
                 </div>
             </div>
-        </div>
-    </section>
+            </div>
+        </section>
+    </div>
 @endsection

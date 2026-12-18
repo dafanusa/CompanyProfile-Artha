@@ -401,6 +401,9 @@ class LocaleTranslator
         'HR & Keuangan: HR Admin Manager mengelola bagian Perpajakan, Keuangan, dan Pembukuan.' => 'HR & Finance: HR Admin Manager oversees Tax, Finance, and Accounting units.',
         '“Sinergi garis komando dan koordinasi menghasilkan eksekusi proyek yang aman, tertib, dan berkualitas.”' => '"Synergy between command and coordination delivers safe, orderly, and high-quality project execution."',
         // Careers
+        'Surat lamaran kerja' => 'Cover letter',
+        'CV terbaru' => 'Up-to-date CV',
+        'Salinan ijazah terakhir' => 'Copy of your most recent diploma',
         'Engineering & Konstruksi' => 'Engineering & Construction',
         'HSE / K3L' => 'HSE / Safety',
         'Fabrikasi & Welding' => 'Fabrication & Welding',

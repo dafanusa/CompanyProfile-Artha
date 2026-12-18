@@ -64,13 +64,16 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Ringkasan Pekerjaan</label>
-                <textarea name="summary" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">{{ old('summary', $career->summary) }}</textarea>
+                <label for="application_documents_text" class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Persyaratan Berkas Lamaran (1 berkas per baris)</label>
+                <textarea id="application_documents_text" name="application_documents_text" rows="4"
+                          placeholder="Surat lamaran kerja&#10;CV terbaru&#10;Salinan ijazah terakhir"
+                          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">{{ old('application_documents_text', implode("\n", $career->application_documents ?? [])) }}</textarea>
+                @error('application_documents_text') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Tanggung Jawab Utama (1 poin per baris)</label>
-                <textarea name="responsibilities_text" rows="4" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">{{ old('responsibilities_text', is_array($career->responsibilities) ? implode("\n", $career->responsibilities) : '') }}</textarea>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Ringkasan Pekerjaan</label>
+                <textarea name="summary" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">{{ old('summary', $career->summary) }}</textarea>
             </div>
 
             <div>

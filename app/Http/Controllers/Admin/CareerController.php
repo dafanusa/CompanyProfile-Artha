@@ -35,9 +35,6 @@ class CareerController extends Controller
     {
         $data = $this->validateCareer($request);
         $data['slug'] = $this->generateUniqueSlug(Career::class, $data['title']);
-        $data['responsibilities'] = $this->parseLines($request->input('responsibilities_text'));
-        $data['requirements'] = $this->parseLines($request->input('requirements_text'));
-        $data['is_active'] = $request->boolean('is_active');
 
         Career::create($data);
 
@@ -54,9 +51,6 @@ class CareerController extends Controller
     {
         $data = $this->validateCareer($request);
         $data['slug'] = $this->generateUniqueSlug(Career::class, $data['title'], $career->id);
-        $data['responsibilities'] = $this->parseLines($request->input('responsibilities_text'));
-        $data['requirements'] = $this->parseLines($request->input('requirements_text'));
-        $data['is_active'] = $request->boolean('is_active');
 
         $career->update($data);
 
@@ -100,15 +94,24 @@ class CareerController extends Controller
      */
     private function validateCareer(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'department' => ['required', 'string', 'max:120'],
             'employment_type' => ['required', 'string', 'max:80'],
             'location' => ['required', 'string', 'max:150'],
             'experience_level' => ['nullable', 'string', 'max:100'],
+            'application_documents_text' => ['nullable', 'string'],
             'summary' => ['nullable', 'string', 'max:1000'],
+            'requirements_text' => ['nullable', 'string'],
             'closing_date' => ['nullable', 'date'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        $data['application_documents'] = $this->parseLines($data['application_documents_text'] ?? null);
+        $data['requirements'] = $this->parseLines($data['requirements_text'] ?? null);
+        $data['is_active'] = $request->boolean('is_active');
+        unset($data['application_documents_text'], $data['requirements_text']);
+
+        return $data;
     }
 }

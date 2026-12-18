@@ -42,6 +42,7 @@
             <x-admin.image-upload name="badge_image" label="Logo Badge Sertifikasi (opsional)" :current="$certification->badge_image" previewClass="h-16 w-16 object-contain p-1" />
             <div class="flex flex-wrap items-center gap-6">
             <label class="flex items-center gap-2 text-sm font-semibold">
+                <input type="hidden" name="is_active" value="0">
                 <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $certification->exists ? $certification->is_active : true))>
                 <span>Aktif</span>
             </label>

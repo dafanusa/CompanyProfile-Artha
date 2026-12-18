@@ -16,10 +16,7 @@ class HseController extends Controller
     {
         $settings = WebsiteSetting::getAllKeyed();
         $hseActivities = HseActivity::active()->ordered()->get();
-        $certifications = Certification::active()
-            ->whereIn('category', ['k3', 'mutu'])
-            ->ordered()
-            ->get();
+        $certifications = Certification::active()->ordered()->get();
 
         return view('frontend.pages.hse', compact('settings', 'hseActivities', 'certifications'));
     }

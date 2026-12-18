@@ -15,8 +15,8 @@ class Career extends Model
         'employment_type',
         'location',
         'experience_level',
+        'application_documents',
         'summary',
-        'responsibilities',
         'requirements',
         'closing_date',
         'is_active',
@@ -26,7 +26,7 @@ class Career extends Model
     protected function casts(): array
     {
         return [
-            'responsibilities' => 'array',
+            'application_documents' => 'array',
             'requirements' => 'array',
             'closing_date' => 'date',
             'is_active' => 'boolean',
