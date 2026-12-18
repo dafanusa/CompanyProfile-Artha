@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Concerns\ManagesUploadsAndSlugs;
 use App\Http\Controllers\Controller;
 use App\Models\WebsiteSetting;
+use App\Support\CompanyLegalities;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -17,6 +18,7 @@ class WebsiteSettingController extends Controller
     public function index(): View
     {
         $groupedSettings = WebsiteSetting::query()
+            ->where('key', '!=', CompanyLegalities::KEY)
             ->orderBy('id')
             ->get()
             ->groupBy('group');
@@ -38,7 +40,7 @@ class WebsiteSettingController extends Controller
             'files.company_video_path.max' => 'Ukuran file video maksimal 100 MB.',
         ]);
 
-        $settings = WebsiteSetting::all()->keyBy('key');
+        $settings = WebsiteSetting::where('key', '!=', CompanyLegalities::KEY)->get()->keyBy('key');
         $inputs = $request->input('settings', []);
         $removeFiles = $request->input('remove_files', []);
 

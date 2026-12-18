@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EquipmentController as AdminEquipmentController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\HseActivityController as AdminHseActivityController;
+use App\Http\Controllers\Admin\LegalitiesController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController as AdminNewsletterSubscriberController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
@@ -150,6 +151,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('profile-tabs', [AdminCompanyProfileTabController::class, 'index'])->name('profile-tabs.index');
             Route::get('profile-tabs/{profileTab}/edit', [AdminCompanyProfileTabController::class, 'edit'])->name('profile-tabs.edit');
             Route::put('profile-tabs/{profileTab}', [AdminCompanyProfileTabController::class, 'update'])->name('profile-tabs.update');
+
+            Route::get('legalities', [LegalitiesController::class, 'index'])->name('legalities.index');
+            Route::put('legalities', [LegalitiesController::class, 'update'])->name('legalities.update');
 
             Route::get('subscribers', [AdminNewsletterSubscriberController::class, 'index'])->name('subscribers.index');
             Route::patch('subscribers/{subscriber}', [AdminNewsletterSubscriberController::class, 'update'])->name('subscribers.update');

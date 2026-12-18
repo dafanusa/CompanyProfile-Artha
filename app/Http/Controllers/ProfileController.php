@@ -7,6 +7,7 @@ use App\Models\CompanyProfileTab;
 use App\Models\Equipment;
 use App\Models\TeamMember;
 use App\Models\WebsiteSetting;
+use App\Support\CompanyLegalities;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -18,6 +19,7 @@ class ProfileController extends Controller
     {
         $settings = WebsiteSetting::getAllKeyed();
         $profileTabs = CompanyProfileTab::active()->ordered()->get();
+        $legalities = CompanyLegalities::rows();
         $certifications = Certification::active()->ordered()->get();
         $teamMembers = TeamMember::active()->ordered()->get();
         $equipments = Equipment::active()->ordered()->get();
@@ -25,6 +27,7 @@ class ProfileController extends Controller
         return view('frontend.pages.profile', compact(
             'settings',
             'profileTabs',
+            'legalities',
             'certifications',
             'teamMembers',
             'equipments'

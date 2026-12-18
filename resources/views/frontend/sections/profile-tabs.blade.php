@@ -3,13 +3,17 @@
     $tabLabels = [];
     foreach ($profileTabs as $tab) {
         $tabLabels[$tab->slug] = ab_tr($tab->tab_label);
-        if ($tab->slug === 'struktur') {
+        if ($tab->slug === 'struktur' && $legalities) {
             $tabLabels['legalitas'] = $legalLabel;
         }
     }
-    $tabLabels['legalitas'] ??= $legalLabel;
-    $firstTabSlug = array_key_first($tabLabels);
+    if ($legalities) {
+        $tabLabels['legalitas'] ??= $legalLabel;
+    }
+    $firstTabSlug = $legalities && request('tab') === 'legalitas' ? 'legalitas' : array_key_first($tabLabels);
 @endphp
+
+@if($tabLabels)
 
 @push('styles')
     <style>
@@ -177,7 +181,9 @@
             </div>
         @endforeach
 
-        @include('frontend.sections.profile-legalities')
+        @if($legalities)
+            @include('frontend.sections.profile-legalities')
+        @endif
 
         @if(request()->routeIs('home'))
             <div class="mt-8 flex justify-end">
@@ -189,3 +195,4 @@
         @endif
     </div>
 </section>
+@endif

@@ -1,16 +1,3 @@
-@php
-    $legalities = [
-        [$isEn ? 'Deed of Establishment' : 'Akte Pendirian', 'Notaris PUSPO ADI Cahyono, SH., M.Kn'],
-        [$isEn ? 'Deed of Amendment' : 'Akte Perubahan', 'Notaris AJI SUSANTO, S.H., M.KN'],
-        [$isEn ? 'Judicial Certificate' : 'SK Kehakiman', 'AHU-AH.01.09-0365633 TAHUN 2025'],
-        ['SIUP', '510/054-DPMPTSP/PB/2026'],
-        ['NIB', '1276000122694'],
-        ['SIUJK', '050/SIUJK/DPMPSP/2026'],
-        [$isEn ? 'Domicile' : 'Domisili', '474.4/002/DW/2026'],
-        ['NPWP', '74.277.430.0-953.000'],
-    ];
-@endphp
-
 @push('styles')
     <style>
         #profile-panel-legalitas {
@@ -55,10 +42,10 @@
         </div>
     </header>
     <dl>
-        @foreach($legalities as [$label, $value])
+        @foreach($legalities as $document)
             <div class="ab-legal-row">
-                <dt class="text-xs sm:text-sm font-bold text-emerald-700">{{ $label }}</dt>
-                <dd class="text-sm sm:text-base font-semibold text-[#0B1526]">{{ $value }}</dd>
+                <dt class="text-xs sm:text-sm font-bold text-emerald-700">{{ ab_tr($document['label']) }}</dt>
+                <dd class="text-sm sm:text-base font-semibold text-[#0B1526]">{{ $document['value'] }}</dd>
             </div>
         @endforeach
     </dl>

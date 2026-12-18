@@ -79,6 +79,12 @@
                     <x-icon name="cube" class="w-4 h-4 shrink-0" />
                     <span>Sejarah, Visi & Struktur</span>
                 </a>
+                <a href="{{ route('admin.legalities.index') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl transition-colors {{ $navLink('admin.legalities.*') }}">
+                    <svg width="16" height="16" class="shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 14l3 3 5-5"/>
+                    </svg>
+                    <span>Legalitas Perusahaan</span>
+                </a>
                 <a href="{{ route('admin.hse-activities.index') }}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl transition-colors {{ $navLink('admin.hse-activities.*') }}">
                     <x-icon name="shield-check" class="w-4 h-4 shrink-0" />
                     <span>Komitmen K3L</span>

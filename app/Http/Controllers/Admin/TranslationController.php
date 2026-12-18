@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models;
+use App\Support\CompanyLegalities;
 use App\Support\LocaleTranslator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class TranslationController extends Controller
         'hse-activities' => [Models\HseActivity::class => ['title', 'badge_label', 'description', 'location']],
         'partners' => [Models\ClientPartner::class => ['sector', 'divisions']],
         'settings' => [],
+        'legalities' => [],
     ];
 
     public function index(Request $request, string $module): JsonResponse
@@ -81,6 +83,10 @@ class TranslationController extends Controller
             foreach ($query->select($fields)->latest('updated_at')->orderByDesc('id')->cursor() as $record) {
                 yield from Arr::flatten($record->only($fields));
             }
+        }
+
+        if ($module === 'legalities') {
+            yield from array_column(CompanyLegalities::rows(), 'label');
         }
 
         if ($module === 'settings') {
