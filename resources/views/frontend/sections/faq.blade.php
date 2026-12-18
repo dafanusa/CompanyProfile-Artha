@@ -56,7 +56,7 @@
                             <div>
                                 @if($faq->category)
                                     <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-600 mb-1">
-                                        {{ $faq->category }}
+                                        {{ ab_tr($faq->category) }}
                                     </span>
                                 @endif
                                 <span class="text-sm sm:text-base font-extrabold text-slate-900">

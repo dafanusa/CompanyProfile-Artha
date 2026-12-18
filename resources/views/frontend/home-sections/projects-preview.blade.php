@@ -8,7 +8,7 @@
         if (empty($images) && $project->featured_image) {
             $images = [[
                 'url' => asset($project->featured_image),
-                'caption' => $project->title,
+                'caption' => ab_tr($project->title),
             ]];
         }
 

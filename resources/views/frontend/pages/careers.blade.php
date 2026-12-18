@@ -182,14 +182,19 @@
             <!-- Job Cards List -->
             <div class="space-y-4">
                 @forelse($allCareers as $job)
-                    <article x-show="matches(@js($job->department), @js($job->title . ' ' . ab_tr($job->title)), @js((string)$job->summary))"
+                    @php
+                        $jobTitle = ab_tr($job->title);
+                        $jobDepartment = ab_tr($job->department);
+                        $jobSummary = ab_tr($job->summary);
+                    @endphp
+                    <article x-show="matches(@js($job->department), @js($job->title . ' ' . $jobTitle . ' ' . $jobDepartment), @js($jobSummary))"
                              x-transition
                              class="rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden">
                         <div class="p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                             <div class="space-y-2.5 min-w-0 max-w-3xl">
                                 <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                                     <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 uppercase tracking-wider">
-                                        {{ ab_tr($job->department) }}
+                                        {{ $jobDepartment }}
                                     </span>
                                     <span class="px-2.5 py-1 rounded-lg bg-[#0B1526] text-white">
                                         {{ ab_tr($job->employment_type) }}
@@ -202,7 +207,7 @@
                                 </div>
 
                                 <h3 class="text-xl sm:text-2xl font-extrabold text-[#0B1526]">
-                                    {{ ab_tr($job->title) }}
+                                    {{ $jobTitle }}
                                 </h3>
 
                                 @if($job->application_documents)
@@ -210,7 +215,7 @@
                                 @endif
 
                                 @if($job->summary)
-                                    <p class="text-sm text-slate-600 leading-relaxed">{{ ab_tr($job->summary) }}</p>
+                                    <p class="text-sm text-slate-600 leading-relaxed" style="white-space: pre-line">{{ $jobSummary }}</p>
                                 @endif
 
                                 <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold text-slate-500 pt-1">
@@ -219,7 +224,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                                         </svg>
-                                        {{ $job->location }}
+                                        {{ ab_tr($job->location) }}
                                     </span>
                                     @if($job->closing_date)
                                         <span class="inline-flex items-center gap-1.5">
@@ -258,7 +263,7 @@
                                 </h4>
                                 <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed marker:text-emerald-600">
                                     @foreach($job->requirements as $req)
-                                        <li>{{ ab_tr($req) }}</li>
+                                        <li>{{ ab_tr(\App\Support\LocaleTranslator::listItem($req)) }}</li>
                                     @endforeach
                                 </ul>
                             </div>
@@ -355,7 +360,7 @@
                                     class="w-full px-4 py-3 rounded-xl bg-[#F8FAFC] border border-slate-300 text-sm text-[#0B1526] focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <option value="">{{ $isEn ? '-- General Application / Open Talent --' : '-- Lamaran Umum / Talenta Terbuka --' }}</option>
                                 @foreach($allCareers as $opt)
-                                    <option value="{{ $opt->id }}">{{ ab_tr($opt->title) }} — {{ $opt->location }}</option>
+                                    <option value="{{ $opt->id }}">{{ ab_tr($opt->title) }} — {{ ab_tr($opt->location) }}</option>
                                 @endforeach
                             </select>
                         </div>

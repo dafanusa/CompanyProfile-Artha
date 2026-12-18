@@ -321,6 +321,9 @@
                 </div>
             @endif
 
+            @if(request()->routeIs('admin.*.index', 'admin.projects.edit') && !request()->routeIs('admin.users.*', 'admin.inquiries.*', 'admin.subscribers.*'))
+                @include('admin.partials.translate-content', ['module' => explode('.', request()->route()->getName())[1]])
+            @endif
             @yield('content')
         </main>
     </div>

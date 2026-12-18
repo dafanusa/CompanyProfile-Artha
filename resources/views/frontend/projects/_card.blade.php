@@ -32,7 +32,7 @@
 
         @if($project->location)
             <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#0B1526]/75 backdrop-blur-xs text-[11px] font-medium text-slate-200">
-                {{ $project->location }}
+                {{ ab_tr($project->location) }}
             </span>
         @endif
 

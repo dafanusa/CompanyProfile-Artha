@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\TeamMemberController as AdminTeamMemberController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
+use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WebsiteSettingController as AdminWebsiteSettingController;
 use App\Http\Controllers\ArticleController;
@@ -67,7 +68,7 @@ Route::get('/stream-video', function () {
     $publicRoot = realpath(public_path());
     $fullPath = realpath(public_path($requested));
 
-    if (! $publicRoot || ! $fullPath || ! str_starts_with($fullPath, $publicRoot . DIRECTORY_SEPARATOR) || ! is_file($fullPath)) {
+    if (! $publicRoot || ! $fullPath || ! str_starts_with($fullPath, $publicRoot.DIRECTORY_SEPARATOR) || ! is_file($fullPath)) {
         abort(404);
     }
 
@@ -111,6 +112,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('translations/{module}', [TranslationController::class, 'index'])->name('translations.index');
+        Route::post('translations/{module}', [TranslationController::class, 'store'])->name('translations.store');
 
         // Accessible by both Super Admin & Admin
         Route::resource('services', AdminServiceController::class)->except(['show']);

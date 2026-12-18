@@ -46,7 +46,7 @@
                         @foreach($partner->divisions as $division)
                             <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                                <span class="leading-snug">{{ $division }}</span>
+                                <span class="leading-snug">{{ ab_tr($division) }}</span>
                             </div>
                         @endforeach
                     </div>

@@ -21,7 +21,7 @@
                 $project->id => [
                     'title' => ab_tr($project->title),
                     'category' => ab_tr($project->category->name ?? ''),
-                    'location' => $project->location ?? '',
+                    'location' => ab_tr($project->location ?? ''),
                     'images' => $images,
                 ],
             ];

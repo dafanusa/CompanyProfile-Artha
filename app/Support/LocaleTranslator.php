@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Storage;
+
 class LocaleTranslator
 {
     /**
@@ -353,15 +355,15 @@ class LocaleTranslator
 
         '5 Poin Penting Sebelum Memilih Kontraktor Spesialis Infrastruktur Jalan & Drainase' => '5 Key Criteria Before Selecting a Road & Drainage Infrastructure Contractor',
         'Pastikan mitra konstruksi Anda memiliki legalitas SBU LPJK aktif, riwayat pengujian mutu beton independen, serta pemahaman topografi curah hujan tinggi.' => 'Ensure your construction partner holds active LPJK SBU licensing, independent concrete QA records, and deep high-rainfall terrain expertise.',
-        "Kualitas jalan akses dan drainase menentukan kelancaran distribusi operasional industri dalam jangka panjang. Sebelum menunjuk kontraktor pelaksana, pemilik proyek perlu memverifikasi lima aspek krusial: legalitas SBU Jasa Konstruksi, kepemilikan alat berat, metode pengendalian mutu beton (slump dan kuat tekan), rekam jejak proyek serupa, serta komitmen penerapan K3L." => "Access road and drainage quality determine long-term industrial logistics reliability. Before appointing a contractor, project owners should verify five essentials: active LPJK SBU licensing, owned heavy equipment, concrete quality control testing (slump and compressive strength), relevant project track record, and proven HSE compliance.",
+        'Kualitas jalan akses dan drainase menentukan kelancaran distribusi operasional industri dalam jangka panjang. Sebelum menunjuk kontraktor pelaksana, pemilik proyek perlu memverifikasi lima aspek krusial: legalitas SBU Jasa Konstruksi, kepemilikan alat berat, metode pengendalian mutu beton (slump dan kuat tekan), rekam jejak proyek serupa, serta komitmen penerapan K3L.' => 'Access road and drainage quality determine long-term industrial logistics reliability. Before appointing a contractor, project owners should verify five essentials: active LPJK SBU licensing, owned heavy equipment, concrete quality control testing (slump and compressive strength), relevant project track record, and proven HSE compliance.',
 
         'Simulasi Tanggap Darurat & Audit K3L Semesteran Workshop Kuala Kencana' => 'Emergency Response Drill & Bi-Annual HSE Audit at Kuala Kencana Workshop',
         'Kegiatan pelatihan pemadaman api terpadu dan evaluasi kesiapan jalur evakuasi bersama seluruh tim fabrikasi dan manajemen proyek.' => 'Integrated firefighting exercises and evacuation route readiness audits conducted with workshop fabrication crews and project leadership.',
-        "Sebagai bagian dari komitmen berkelanjutan terhadap standar SMK3, PT Artha Buana Primacoal sukses menyelenggarakan Fire Drill dan audit kesiapan fasilitas darurat di Workshop Kuala Kencana. Seluruh personel mengikuti praktik penggunaan APAR, prosedur pengamanan area kerja panas (hot work), serta koordinasi tim evakuasi." => "As part of our ongoing commitment to SMK3 safety standards, PT Artha Buana Primacoal successfully held a Fire Drill and emergency readiness audit at the Kuala Kencana Workshop, engaging all personnel in fire extinguisher handling, hot-work safety, and evacuation coordination.",
+        'Sebagai bagian dari komitmen berkelanjutan terhadap standar SMK3, PT Artha Buana Primacoal sukses menyelenggarakan Fire Drill dan audit kesiapan fasilitas darurat di Workshop Kuala Kencana. Seluruh personel mengikuti praktik penggunaan APAR, prosedur pengamanan area kerja panas (hot work), serta koordinasi tim evakuasi.' => 'As part of our ongoing commitment to SMK3 safety standards, PT Artha Buana Primacoal successfully held a Fire Drill and emergency readiness audit at the Kuala Kencana Workshop, engaging all personnel in fire extinguisher handling, hot-work safety, and evacuation coordination.',
 
         'Audit Thermography Inframerah pada Preventive Maintenance Gardu Distribusi' => 'Infrared Thermography Audits in Distribution Substation Preventive Maintenance',
         'Deteksi dini hotspot pada terminal busbar dan breaker panel tegangan menengah tanpa memadamkan aliran listrik operasional.' => 'Early hotspot detection across busbar terminals and medium-voltage breakers without interrupting live power operations.',
-        "Dalam layanan Facilities Management dan instalasi elektrikal, inspeksi thermography inframerah menjadi instrumen vital untuk mencegah gangguan kelistrikan mendadak. Dengan memindai suhu koneksi terminal panel dan transformator saat berbeban, teknisi dapat menjadwalkan pengencangan ulang atau penggantian komponen sebelum terjadi kegagalan sistem." => "Across our Facilities Management and electrical operations, infrared thermography provides vital early detection against unexpected outages. By scanning energized panel terminals and transformers under load, technicians can schedule preventive torqueing or component replacement before failures occur.",
+        'Dalam layanan Facilities Management dan instalasi elektrikal, inspeksi thermography inframerah menjadi instrumen vital untuk mencegah gangguan kelistrikan mendadak. Dengan memindai suhu koneksi terminal panel dan transformator saat berbeban, teknisi dapat menjadwalkan pengencangan ulang atau penggantian komponen sebelum terjadi kegagalan sistem.' => 'Across our Facilities Management and electrical operations, infrared thermography provides vital early detection against unexpected outages. By scanning energized panel terminals and transformers under load, technicians can schedule preventive torqueing or component replacement before failures occur.',
 
         // Testimonials
         'Kepala Bidang Infrastruktur Jalan' => 'Head of Road Infrastructure',
@@ -402,6 +404,34 @@ class LocaleTranslator
         '“Sinergi garis komando dan koordinasi menghasilkan eksekusi proyek yang aman, tertib, dan berkualitas.”' => '"Synergy between command and coordination delivers safe, orderly, and high-quality project execution."',
         // Careers
         'Surat lamaran kerja' => 'Cover letter',
+        'Surat lamaran' => 'Cover letter',
+        'Daftar riwayat hidup' => 'Curriculum vitae',
+        'Curriculum Vitae (CV)' => 'Curriculum Vitae (CV)',
+        'Fotokopi KTP' => 'Copy of your Indonesian identity card (KTP)',
+        'Fotokopi ijazah dan transkrip nilai' => 'Copies of your diploma and academic transcript',
+        'Fotokopi ijazah terakhir' => 'Copy of your most recent diploma',
+        'Transkrip nilai' => 'Academic transcript',
+        'Pasfoto terbaru' => 'Recent passport photo',
+        'Pas foto terbaru' => 'Recent passport photo',
+        'Surat pengalaman kerja, apabila ada' => 'Employment reference letter, if available',
+        'Sertifikat kompetensi pendukung, apabila ada' => 'Relevant competency certificates, if available',
+        'Sertifikat kompetensi pendukung, apabila ad' => 'Relevant competency certificates, if available',
+        'Admin HRD & IR' => 'HR & Industrial Relations Administrator',
+        'Mengelola database dan dokumen administrasi karyawan.' => 'Manage employee records and administrative documents.',
+        'Membantu proses rekrutmen, onboarding, dan administrasi pengakhiran hubungan kerja.' => 'Assist with recruitment, onboarding and employment termination paperwork.',
+        'Menyiapkan dan memantau masa berlaku perjanjian kerja karyawan.' => 'Prepare employment contracts and track their expiry dates.',
+        'Melakukan rekapitulasi absensi, lembur, cuti, dan data pendukung penggajian.' => 'Compile attendance, overtime, leave and payroll records.',
+        'Mengurus administrasi kepesertaan BPJS.' => 'Manage BPJS enrollment records.',
+        'Menyiapkan administrasi surat teguran, surat peringatan, mutasi, dan promosi karyawan.' => 'Prepare reprimands, warning letters, transfer documents and promotion paperwork.',
+        'Membantu penanganan keluhan karyawan dan permasalahan hubungan industrial.' => 'Help resolve employee complaints and industrial relations issues.',
+        'Mendukung penerapan peraturan perusahaan dan kepatuhan ketenagakerjaan.' => 'Support the implementation of company policies and compliance with employment regulations.',
+        'Menyusun laporan HR dan IR secara berkala.' => 'Prepare regular HR and industrial relations reports.',
+        'Berkoordinasi dengan manajemen dan tim operasional proyek.' => 'Coordinate with management and project operations teams.',
+        'Pendidikan minimal D3/S1 Manajemen, Hukum, Administrasi, Psikologi, atau bidang lain yang relevan.' => 'Diploma (D3) or bachelor’s degree in management, law, administration, psychology or a related field.',
+        'Memiliki pengalaman kerja minimal 1 tahun di bidang Human Resources (HR) dan Industrial Relations (IR).' => 'At least one year of experience in human resources (HR) and industrial relations (IR).',
+        'Memahami administrasi kepegawaian dan hubungan industrial.' => 'Knowledge of personnel administration and industrial relations.',
+        'Magang / OAP Training' => 'Internship / OAP Training',
+        'Full-Time' => 'Full-Time',
         'CV terbaru' => 'Up-to-date CV',
         'Salinan ijazah terakhir' => 'Copy of your most recent diploma',
         'Engineering & Konstruksi' => 'Engineering & Construction',
@@ -466,19 +496,80 @@ class LocaleTranslator
             return $text;
         }
 
-        $normalized = str_replace("\r\n", "\n", trim($text));
+        return self::english($text);
+    }
 
-        if (isset(self::EN_MAP[$normalized])) {
-            return self::EN_MAP[$normalized];
+    /** Use the same segments for the public site and the admin translation queue. */
+    public static function english(string $text, ?callable $onMissing = null): string
+    {
+        $text = str_replace(["\r\n", "\r"], "\n", trim($text));
+        $known = self::lookup($text);
+        if ($known !== null) {
+            return $known;
         }
 
-        // Case-insensitive exact match check for labels like category names
-        foreach (self::EN_MAP as $id => $en) {
-            if (mb_strtolower($id) === mb_strtolower($normalized)) {
-                return $en;
+        $lines = preg_split('/\n|(?<=\.)\h+(?=[-•]\h)/u', $text);
+        foreach ($lines as &$line) {
+            $line = trim($line);
+            $source = self::listItem($line);
+            $prefix = substr($line, 0, strlen($line) - strlen($source));
+            if (! preg_match('/\p{L}/u', $source)) {
+                continue;
+            }
+            $known = self::lookup($source);
+            if ($known !== null) {
+                $line = $prefix.$known;
+
+                continue;
+            }
+
+            $key = hash('sha256', $source);
+            $path = self::path($key);
+            $disk = Storage::disk('local');
+            if ($disk->exists($path)) {
+                $line = $prefix.($disk->get($path) ?: $source);
+            } elseif ($onMissing) {
+                $onMissing($key, $source);
             }
         }
 
-        return $text;
+        return implode("\n", $lines);
+    }
+
+    public static function path(string $key): string
+    {
+        return "translations/en/{$key}.txt";
+    }
+
+    public static function listItem(string $line): string
+    {
+        return preg_replace('/^\h*(?:[-*•–—]|\d+[.)])\h+/u', '', ltrim($line));
+    }
+
+    private static function lookup(string $text): ?string
+    {
+        if (isset(self::EN_MAP[$text])) {
+            return self::EN_MAP[$text];
+        }
+
+        static $index = null;
+        if ($index === null) {
+            $index = [];
+            foreach (self::EN_MAP as $id => $en) {
+                $index[mb_strtolower(rtrim($id, '.'))] = $en;
+            }
+        }
+
+        $key = mb_strtolower(rtrim(preg_replace('/\h+/u', ' ', $text), '.'));
+        if (isset($index[$key])) {
+            $en = $index[$key];
+
+            return str_ends_with($text, '.') && ! str_ends_with($en, '.') ? $en.'.' : $en;
+        }
+        if (preg_match('/^min\.? (\d+) tahun$/', $key, $match)) {
+            return 'Min. '.$match[1].($match[1] === '1' ? ' Year' : ' Years');
+        }
+
+        return null;
     }
 }

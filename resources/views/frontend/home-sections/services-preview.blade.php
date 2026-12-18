@@ -23,13 +23,13 @@
                 <article class="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
                     <div class="relative h-48 bg-[#0B1526] overflow-hidden">
                         <img src="{{ asset($service->image ?: 'images/services/steel-structure.svg') }}"
-                             alt="{{ $service->title }}"
+                             alt="{{ ab_tr($service->title) }}"
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0B1526]/80 via-transparent to-transparent"></div>
                         <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between">
                             @if($service->category_label)
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider">
-                                    {{ $service->category_label }}
+                                    {{ ab_tr($service->category_label) }}
                                 </span>
                             @endif
                             <span class="w-9 h-9 rounded-xl bg-white/95 text-[#0B1526] flex items-center justify-center shadow">

@@ -25,7 +25,7 @@
                     <article class="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-300 hover:-translate-y-1 transition-all duration-300 flex flex-col">
                         <div class="relative h-48 bg-[#0B1526] overflow-hidden">
                             <img src="{{ asset($eq->image ?: 'images/equipments/mobile-crane.svg') }}"
-                                 alt="{{ $eq->name }}"
+                                 alt="{{ ab_tr($eq->name) }}"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                                 <span class="px-2.5 py-1 rounded-lg bg-[#0B1526]/90 border border-slate-700 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">

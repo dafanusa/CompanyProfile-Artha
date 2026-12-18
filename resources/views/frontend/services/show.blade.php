@@ -19,7 +19,7 @@
                 <div class="lg:col-span-7">
                     @if($service->category_label)
                         <span class="inline-block px-3 py-1 rounded-full bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold uppercase tracking-widest mb-4">
-                            {{ $service->category_label }}
+                            {{ ab_tr($service->category_label) }}
                         </span>
                     @endif
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
@@ -43,7 +43,7 @@
                 <div class="lg:col-span-5">
                     <div class="rounded-2xl overflow-hidden border border-white/15 shadow-2xl aspect-[4/3] bg-[#0B1526]">
                         <img src="{{ asset($service->image ?: 'images/services/steel-structure.svg') }}"
-                             alt="{{ $service->title }}"
+                             alt="{{ ab_tr($service->title) }}"
                              class="w-full h-full object-cover">
                     </div>
                 </div>
@@ -89,7 +89,7 @@
                             <div class="flex flex-wrap gap-2.5">
                                 @foreach($service->technical_standards as $std)
                                     <span class="px-4 py-2 rounded-xl bg-[#0B1526] text-emerald-400 text-xs font-bold uppercase tracking-wider">
-                                        {{ $std }}
+                                        {{ ab_tr($std) }}
                                     </span>
                                 @endforeach
                             </div>

@@ -43,7 +43,7 @@
                 <article class="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-300 hover:-translate-y-1 transition-all duration-300 flex flex-col">
                     <div class="relative h-52 bg-[#0B1526] overflow-hidden">
                         <img src="{{ asset($activity->image ?: 'images/hse/fire-drill.svg') }}"
-                             alt="{{ $activity->title }}"
+                             alt="{{ ab_tr($activity->title) }}"
                              class="w-full h-full object-cover">
                         <div class="absolute top-3 left-3">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow">

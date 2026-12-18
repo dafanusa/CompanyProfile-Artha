@@ -34,7 +34,7 @@
                 </div>
                 <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
                     <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">{{ __('ui.labels.location') }}</span>
-                    <span class="text-sm font-bold text-white">{{ $project->location ?: '-' }}</span>
+                    <span class="text-sm font-bold text-white">{{ ab_tr($project->location ?: '-') }}</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
                     <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">{{ __('ui.labels.year') }}</span>
