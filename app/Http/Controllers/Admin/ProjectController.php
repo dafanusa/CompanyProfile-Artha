@@ -59,7 +59,9 @@ class ProjectController extends Controller
         }
 
         return redirect()->route('admin.projects.edit', $project)
-            ->with('success', 'Proyek berhasil ditambahkan. Thumbnail Utama otomatis terpasang sebagai Foto #1.');
+            ->with('success', $project->featured_image
+                ? 'Proyek berhasil ditambahkan. Foto pertama menjadi cover.'
+                : 'Proyek berhasil ditambahkan.');
     }
 
     public function edit(Project $project): View

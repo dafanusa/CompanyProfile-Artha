@@ -26,8 +26,8 @@
     <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-30 lg:hidden"></div>
 
     <!-- Sidebar -->
-    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-           class="fixed lg:sticky lg:top-0 lg:h-screen inset-y-0 left-0 z-40 w-72 bg-[#0B1526] text-slate-300 flex flex-col border-r border-slate-800 transition-transform duration-200 shrink-0">
+    <aside :class="{ '-translate-x-full': !sidebarOpen }"
+           class="-translate-x-full lg:translate-x-0 fixed lg:sticky lg:top-0 lg:h-screen inset-y-0 left-0 z-40 w-72 bg-[#0B1526] text-slate-300 flex flex-col border-r border-slate-800 transition-transform duration-200 shrink-0">
         <!-- Brand -->
         <div class="h-18 px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0">

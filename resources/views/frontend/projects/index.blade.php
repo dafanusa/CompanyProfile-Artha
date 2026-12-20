@@ -76,7 +76,7 @@
         <!-- Overlapping White Filter Bar -->
         <div class="relative z-20 -mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
             <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xl shadow-slate-900/5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="flex flex-wrap gap-2">
+                <div class="flex min-w-0 flex-wrap gap-2">
                     <a href="{{ route('projects.index', array_filter(['status' => $status])) }}"
                        class="px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all {{ empty($categorySlug) ? 'bg-[#0B1526] text-white border-[#0B1526]' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200' }}">
                         {{ __('ui.labels.all_categories') }}
@@ -89,7 +89,7 @@
                     @endforeach
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex shrink-0 flex-nowrap items-center gap-2">
                     @php
                         $statusFilters = [
                             '' => [
@@ -111,7 +111,7 @@
                     @endphp
                     @foreach($statusFilters as $stVal => $stCfg)
                         <a href="{{ route('projects.index', array_filter(['kategori' => $categorySlug, 'status' => $stVal])) }}"
-                           class="px-4 py-2 rounded-xl border text-xs font-extrabold transition-all {{ ($status ?? '') === $stVal ? $stCfg['active'] : $stCfg['inactive'] }}">
+                           class="flex-auto sm:flex-none whitespace-nowrap px-2 sm:px-4 py-2 rounded-xl border text-center text-xs font-extrabold transition-all {{ ($status ?? '') === $stVal ? $stCfg['active'] : $stCfg['inactive'] }}">
                             {{ $stCfg['label'] }}
                         </a>
                     @endforeach

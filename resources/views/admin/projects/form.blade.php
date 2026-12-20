@@ -51,17 +51,31 @@
             <textarea name="short_description" rows="2" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm">{{ old('short_description', $project->short_description) }}</textarea>
         </div>
 
-        @php
-            $coverPath = $project->exists ? $project->coverPath() : null;
-        @endphp
-        <div class="pt-2 border-t border-slate-100">
-            <x-admin.image-upload
-                name="featured_image"
-                label="Cover Proyek"
-                :current="$coverPath"
-                hint="Mengunggah gambar baru di sini akan mengganti Foto #1 dan menjadikannya cover."
-            />
-        </div>
+        @if($project->exists)
+            @php
+                $coverPath = $project->coverPath();
+            @endphp
+            @if($coverPath)
+                <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-100">
+                    <img src="{{ asset($coverPath) }}" alt="Cover proyek saat ini"
+                         class="h-24 w-40 rounded-xl border border-slate-200 object-cover">
+                    <div class="space-y-1">
+                        <p class="text-xs font-bold uppercase text-slate-700">Cover Proyek</p>
+                        <a href="#galeri-proyek" class="text-sm font-semibold text-emerald-700 hover:underline">
+                            Pilih cover lain di galeri
+                        </a>
+                    </div>
+                </div>
+            @endif
+        @else
+            <div class="pt-2 border-t border-slate-100">
+                <x-admin.image-upload
+                    name="featured_image"
+                    label="Foto pertama (opsional)"
+                    hint="Foto pertama otomatis menjadi cover. Foto juga bisa ditambahkan setelah proyek disimpan."
+                />
+            </div>
+        @endif
 
         <div class="flex flex-wrap items-center gap-6">
             <label class="flex items-center gap-2 text-sm font-semibold">
@@ -90,7 +104,7 @@
 
     @if($project->exists)
         <!-- Panel Manajemen Galeri Foto (Tambah Satuan, Ganti Foto, Jadikan Cover, Urutan, Hapus) -->
-        <div class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div id="galeri-proyek" class="scroll-mt-24 rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600">Manajemen Galeri Proyek</span>
@@ -98,23 +112,25 @@
                         Galeri Foto Saat Ini ({{ $project->images->count() }} Foto)
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Klik <strong>Jadikan Cover</strong> agar foto tampil pertama di website. Urutan di panel admin tetap sama.
+                        @if($project->images->isNotEmpty())
+                            Klik <strong>Jadikan Cover</strong> agar foto tampil pertama di website. Urutan di panel admin tetap sama.
+                        @endif
                         Maksimal {{ \App\Support\AdminPhoto::MAX_MB }} MB per foto. Foto otomatis disimpan sebagai WebP statis.
                     </p>
                 </div>
 
                 <!-- Upload Tambah 1 Foto Langsung -->
-                <form x-data="adminPhoto()" action="{{ route('admin.projects.images.store', $project) }}"
+                <form x-data="adminPhoto()" action="{{ route('admin.projects.images.store', $project) }}" class="shrink-0"
                       method="POST"
                       enctype="multipart/form-data">
                     @csrf
-                    <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer transition-colors">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <label for="tambah-foto" class="inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm cursor-pointer transition-colors">
+                        <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                         </svg>
-                        <span x-text="busy ? 'Memproses foto…' : '+ Tambah Foto'">+ Tambah Foto</span>
-                        <x-admin.photo-input :auto-submit="true" />
+                        Tambah Foto
                     </label>
+                    <x-admin.photo-input id="tambah-foto" :auto-submit="true" />
                     <p class="text-xs text-rose-700" role="alert" x-show="error" x-text="error"></p>
                 </form>
             </div>
@@ -143,10 +159,13 @@
                                     <!-- Ganti Foto -->
                                     <form x-data="adminPhoto()" action="{{ route('admin.projects.images.replace', [$project, $img]) }}" method="POST" enctype="multipart/form-data">
                                         @csrf @method('PATCH')
-                                        <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0B1526] text-[#0B1526] hover:text-white text-[11px] font-bold cursor-pointer transition-colors">
-                                            <span x-text="busy ? 'Memproses foto…' : 'Ganti Foto'">Ganti Foto</span>
-                                            <x-admin.photo-input :auto-submit="true" />
+                                        <label for="ganti-foto-{{ $img->id }}" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0B1526] text-[#0B1526] hover:text-white text-xs font-bold cursor-pointer transition-colors">
+                                            <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h17m-5-5 5 5-5 5m6 5H4m5-5-5 5 5 5" />
+                                            </svg>
+                                            Ganti Foto
                                         </label>
+                                        <x-admin.photo-input id="ganti-foto-{{ $img->id }}" :auto-submit="true" />
                                         <p class="text-xs text-rose-700" role="alert" x-show="error" x-text="error"></p>
                                     </form>
 
@@ -199,7 +218,10 @@
                 </div>
             @else
                 <div class="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-8 text-center text-sm text-slate-500">
-                    Belum ada foto galeri. Upload <strong>Thumbnail Utama</strong> di atas atau klik <strong>+ Tambah Foto</strong>.
+                    Belum ada foto galeri. Klik <strong>Tambah Foto</strong> untuk menambahkan foto pertama.
+                    @unless($coverPath)
+                        Foto pertama otomatis menjadi cover.
+                    @endunless
                 </div>
             @endif
         </div>

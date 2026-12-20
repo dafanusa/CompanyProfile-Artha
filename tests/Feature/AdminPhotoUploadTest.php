@@ -38,6 +38,43 @@ class AdminPhotoUploadTest extends TestCase
         ]);
     }
 
+    public function test_edit_form_shows_selected_cover_without_asking_for_another_upload(): void
+    {
+        $project = $this->project();
+        $edit = route('admin.projects.edit', $project);
+        $this->get(route('admin.projects.create'))->assertOk()
+            ->assertSeeText('Foto pertama (opsional)')->assertSee('name="featured_image"', false);
+        $this->get($edit)->assertOk()->assertDontSee('name="featured_image"', false)
+            ->assertSeeText('Foto pertama otomatis menjadi cover.');
+
+        foreach (['first.jpg', 'second.jpg'] as $name) {
+            $this->post(route('admin.projects.images.store', $project), [
+                'image' => UploadedFile::fake()->image($name),
+            ])->assertSessionHasNoErrors();
+        }
+        [$first, $second] = $project->images;
+        $this->get($edit)->assertOk()
+            ->assertSee('src="'.asset($first->image_path).'" alt="Cover proyek saat ini"', false);
+        $this->patch(route('admin.projects.images.cover', [$project, $second]))->assertRedirect($edit);
+
+        $page = $this->get($edit)->assertOk()
+            ->assertSee('src="'.asset($second->image_path).'" alt="Cover proyek saat ini"', false)
+            ->assertDontSee('name="featured_image"', false)
+            ->assertSee('href="#galeri-proyek"', false)
+            ->assertSeeText('Tambah Foto')->assertSeeText('Ganti Foto')->assertSeeText('Jadikan Cover');
+        foreach (['tambah-foto' => 'Tambah Foto', "ganti-foto-{$first->id}" => 'Ganti Foto', "ganti-foto-{$second->id}" => 'Ganti Foto'] as $id => $label) {
+            $this->assertMatchesRegularExpression('~<label for="'.$id.'"[^>]*>\s*<svg\b.*?</svg>\s*'.$label.'\s*</label>~s', $page->getContent());
+            $page->assertSee('id="'.$id.'" type="file"', false);
+        }
+        $this->put(route('admin.projects.update', $project), [
+            ...$project->only('title', 'project_category_id', 'status'),
+            'short_description' => 'Ringkasan baru',
+        ])->assertSessionHasNoErrors()->assertRedirect($edit);
+        $this->assertSame($second->image_path, $project->fresh()->featured_image);
+        $this->assertSame($second->id, $project->images()->where('is_cover', true)->sole()->id);
+        $this->assertSame(2, $project->images()->count());
+    }
+
     public function test_admin_can_add_and_replace_a_gallery_photo_at_the_size_limit(): void
     {
         $project = $this->project();
