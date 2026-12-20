@@ -352,7 +352,7 @@ class WebsiteSettingSeeder extends Seeder
                 'group' => 'general',
                 'label' => 'Dokumen Company Profile (PDF)',
                 'type' => 'file',
-                'value' => 'docs/company-profile-pt-artha-buana-primacoal.pdf',
+                'value' => null,
             ],
             [
                 'key' => 'whatsapp_prefill_message',

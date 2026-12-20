@@ -8,7 +8,6 @@
     $address = ab_tr($siteSettings['office_address'] ?? 'Kuala Kencana, Kabupaten Mimika, Papua Tengah');
     $copyright = ab_tr($siteSettings['footer_copyright'] ?? ('© ' . date('Y') . ' PT Artha Buana Primacoal.'));
     $sbuBadge = ab_tr($siteSettings['footer_sbu_badge'] ?? 'SBU Terdaftar LPJK');
-    $comproPdf = $siteSettings['company_profile_pdf'] ?? 'docs/company-profile-pt-artha-buana-primacoal.pdf';
 @endphp
 
 <!-- 14. FOOTER (Deep Forest Green #0B1526) -->
@@ -35,15 +34,13 @@
                 <p class="text-sm leading-relaxed text-slate-300/75">
                     {{ $footerDesc }}
                 </p>
-                @if($comproPdf)
-                    <a href="{{ asset($comproPdf) }}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-emerald-600 text-white text-xs font-bold border border-white/15 transition-colors">
-                        <svg class="w-4 h-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                        </svg>
-                        {{ __('ui.buttons.download_company_profile') }}
-                    </a>
-                @endif
+                <a href="{{ route('profile.pdf') }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-emerald-600 text-white text-xs font-bold border border-white/15 transition-colors">
+                    <svg class="w-4 h-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    {{ __('ui.buttons.download_company_profile') }}
+                </a>
             </div>
 
             <!-- Col 2: Navigasi Profil -->

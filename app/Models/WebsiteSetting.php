@@ -25,6 +25,18 @@ class WebsiteSetting extends Model
         static::deleted(fn () => static::clearCache());
     }
 
+    public static function kpiStats(array $settings): array
+    {
+        $stats = $settings['kpi_stats'] ?? null;
+
+        return is_array($stats) ? array_slice($stats, 0, 4) : [
+            ['value' => '12+', 'label' => 'Tahun Pengalaman', 'sublabel' => 'Sejak 2014 di Timika, Papua Tengah'],
+            ['value' => '45+', 'label' => 'Proyek Selesai', 'sublabel' => 'Sipil, Baja, Elektrikal & MEP'],
+            ['value' => '500K+', 'label' => 'Jam Kerja Aman', 'sublabel' => 'Komitmen Zero LTI / Zero Accident'],
+            ['value' => '100%', 'label' => 'Tim Tersertifikasi', 'sublabel' => 'ASME IX, SBU LPJK & Ahli K3'],
+        ];
+    }
+
     public static function clearCache(): void
     {
         static::$memoizedAll = null;

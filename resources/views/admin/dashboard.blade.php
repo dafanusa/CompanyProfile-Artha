@@ -15,7 +15,6 @@
         $ongoingArc = round(($ongoingPct / 100) * $ringCircumference, 2);
 
         $maxViews = max(1, (int) ($topArticles->max('views_count') ?? 1));
-        $comproPdf = $settings['company_profile_pdf'] ?? 'docs/company-profile-pt-artha-buana-primacoal.pdf';
         $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
     @endphp
 
@@ -71,12 +70,10 @@
                         <span>Logo &amp; Tema</span>
                     </a>
                 @endif
-                @if($comproPdf)
-                    <a href="{{ asset($comproPdf) }}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 text-xs font-bold hover:-translate-y-0.5 active:scale-95 transition-all">
-                        <span>Compro PDF ↗</span>
-                    </a>
-                @endif
+                <a href="{{ route('profile.pdf') }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 text-xs font-bold hover:-translate-y-0.5 active:scale-95 transition-all">
+                    <span>Compro PDF ↗</span>
+                </a>
             </div>
         </div>
     </div>

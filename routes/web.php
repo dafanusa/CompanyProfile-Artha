@@ -34,6 +34,7 @@ use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ServiceController;
+use App\Support\CompanyProfilePdf;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,6 +45,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/profil', [ProfileController::class, 'index'])->name('profile.index');
+Route::get('/profil/company-profile.pdf', [ProfileController::class, 'pdf'])->name('profile.pdf');
+Route::get('/docs/'.CompanyProfilePdf::FILENAME, [ProfileController::class, 'pdf']);
 Route::get('/peralatan', [EquipmentController::class, 'index'])->name('equipments.index');
 
 Route::get('/layanan', [ServiceController::class, 'index'])->name('services.index');

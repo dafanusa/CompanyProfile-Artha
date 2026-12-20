@@ -6,10 +6,6 @@
     $heroPoster = asset(is_file(public_path('images/hero/hero.webp'))
         ? 'images/hero/hero.webp'
         : (($settings['hero_background_image'] ?? null) ?: 'images/hero/arthabuana-team-hero.jpg'));
-    $heroVideos = array_filter([
-        'ab-hero-video' => ab_video_url($settings['company_video_path'] ?? 'videos/video artha.mp4'),
-        'ab-hero-video-next' => ab_video_url('videos/Video Artha 2.mp4'),
-    ]);
 
     $primaryCta = ab_tr($settings['hero_primary_cta_text'] ?? 'Pelajari Jasa Layanan');
     $secondaryCta = ab_tr($settings['hero_secondary_cta_text'] ?? 'Konsultasi Penawaran');
@@ -36,8 +32,6 @@
             inset: 0;
             background: linear-gradient(180deg, rgb(11 21 38 / 28%), transparent 35%, rgb(11 21 38 / 52%));
         }
-        #beranda video { opacity: 0; }
-        #beranda video.is-playing { opacity: 1; }
         #ab-hero-photo.is-hidden { opacity: 0; }
         @media (prefers-reduced-motion: reduce) {
             #ab-hero-photo { transition: none; }
@@ -46,21 +40,8 @@
 @endpush
 
 <section id="beranda" class="relative pt-28 sm:pt-32 bg-[#0B1526] text-white overflow-hidden min-h-screen flex flex-col justify-between">
-    <div class="absolute inset-0 bg-[#0B1526]">
-        @foreach ($heroVideos as $videoId => $videoUrl)
-            <video id="{{ $videoId }}"
-                   src="{{ $videoUrl }}"
-                   muted
-                   playsinline
-                   preload="auto"
-                   aria-hidden="true"
-                   class="absolute inset-0 w-full h-full object-cover object-center"></video>
-        @endforeach
-        <div id="ab-hero-photo" aria-hidden="true" class="absolute inset-0 pointer-events-none">
-            <img src="{{ $heroPoster }}" alt="" width="1600" height="900" fetchpriority="high"
-                 class="w-full h-full object-cover object-center">
-        </div>
-    </div>
+    <x-company-videos :primary="$settings['company_video_path'] ?? null" :poster="$heroPoster"
+                      class="absolute inset-0 bg-[#0B1526]" />
 
     <!-- Upper Open Video Zone with Subtle Corner Experience Mark (Right-Middle, Unobtrusive) -->
     <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex justify-end">
@@ -134,99 +115,3 @@
         </div>
     </div>
 </section>
-
-@if($heroVideos)
-    @push('scripts')
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const videos = [...document.querySelectorAll('#beranda video')];
-                const firstVideo = document.getElementById('ab-hero-video');
-                const photo = document.getElementById('ab-hero-photo');
-                const image = photo.querySelector('img');
-
-                const PHOTO_MS = 4000;
-                const FIRST_VIDEO_SECONDS = 35;
-                let inView = !('IntersectionObserver' in window);
-                let current = null;
-                let photoTimer;
-                let cutTimer;
-
-                function advance() {
-                    clearTimeout(cutTimer);
-                    current?.pause();
-                    const nextIndex = videos.indexOf(current) + 1;
-                    current = videos.slice(nextIndex).find(video => !video.error) ?? null;
-                    if (current) {
-                        current.currentTime = 0;
-                    } else {
-                        photo.classList.remove('is-hidden');
-                    }
-                    syncPlayback();
-                }
-
-                function syncPlayback() {
-                    clearTimeout(photoTimer);
-                    if (!inView || document.hidden) {
-                        clearTimeout(cutTimer);
-                        current?.pause();
-                        return;
-                    }
-                    if (!current) {
-                        if (image.complete && videos.some(video => !video.error)) {
-                            photoTimer = setTimeout(advance, image.naturalWidth ? PHOTO_MS : 0);
-                        }
-                        return;
-                    }
-
-                    const video = current;
-                    if (video.paused) {
-                        video.play().catch(error => {
-                            if (video === current && error.name !== 'AbortError') advance();
-                        });
-                    }
-                }
-
-                function checkFirstVideo() {
-                    clearTimeout(cutTimer);
-                    if (current !== firstVideo || firstVideo.paused) return;
-                    const remaining = FIRST_VIDEO_SECONDS - firstVideo.currentTime;
-                    if (remaining <= 0) {
-                        advance();
-                    } else if (remaining < 1) {
-                        cutTimer = setTimeout(checkFirstVideo, Math.max(16, remaining * 1000 / firstVideo.playbackRate));
-                    }
-                }
-
-                firstVideo?.addEventListener('timeupdate', checkFirstVideo);
-                videos.forEach(video => {
-                    video.muted = true;
-                    video.addEventListener('playing', () => {
-                        if (current !== video) return;
-                        // Keep the previous frame visible until the next clip starts.
-                        videos.forEach(clip => clip.classList.toggle('is-playing', clip === video));
-                        photo.classList.add('is-hidden');
-                    });
-                    const finish = () => {
-                        if (current === video) advance();
-                    };
-                    video.addEventListener('ended', finish);
-                    video.addEventListener('error', finish);
-                });
-                image.addEventListener('load', syncPlayback, { once: true });
-                image.addEventListener('error', syncPlayback, { once: true });
-                document.addEventListener('visibilitychange', syncPlayback);
-                window.addEventListener('pageshow', syncPlayback);
-
-                if ('IntersectionObserver' in window) {
-                    const observer = new IntersectionObserver(([entry]) => {
-                        inView = entry.isIntersecting;
-                        syncPlayback();
-                    });
-                    observer.observe(photo);
-                } else {
-                    syncPlayback();
-                }
-            });
-        </script>
-    @endpush
-@endif

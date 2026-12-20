@@ -81,20 +81,24 @@
                                         @endif
                                     </div>
                                 </div>
-                            @elseif($setting->type === 'file')
+                            @elseif($setting->key === 'company_profile_pdf')
                                 <div class="space-y-2">
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $setting->label }}</label>
-                                    <div class="rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                        <div>
-                                            <input type="file" name="files[{{ $setting->key }}]" accept="application/pdf" class="text-xs sm:text-sm">
-                                            <p class="text-[11px] text-slate-500 mt-1">Format PDF (maks. 10 MB). Terhubung ke tombol Unduh Company Profile.</p>
-                                        </div>
-                                        @if($setting->value)
-                                            <a href="{{ asset($setting->value) }}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
-                                                Lihat PDF ({{ basename($setting->value) }}) ↗
-                                            </a>
-                                        @endif
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">{{ $setting->label }}</h3>
+                                    <div class="rounded-2xl border border-slate-300 bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                        <p class="text-sm text-slate-600">Saat dibuka, PDF otomatis mengikuti isi website dan menampilkan hingga 6 proyek aktif yang terakhir diperbarui.</p>
+                                        <a href="{{ route('profile.pdf') }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shrink-0">
+                                            Lihat PDF ↗
+                                        </a>
                                     </div>
+                                    <details class="text-xs text-slate-600">
+                                        <summary class="cursor-pointer font-semibold">Salinan manual (opsional)</summary>
+                                        <p class="my-2">Unggahan ini punya tautan publik terpisah. Tombol unduh di website tetap memakai PDF otomatis.</p>
+                                        <input type="file" name="files[company_profile_pdf]" accept="application/pdf" aria-label="Unggah salinan PDF, maksimal 10 MB">
+                                        <span>Maks. 10 MB</span>
+                                        @if(Str::startsWith($setting->value ?? '', 'storage/'))
+                                            <a href="{{ asset($setting->value) }}" target="_blank" rel="noopener" class="ml-2 font-bold text-emerald-700">Buka salinan manual ↗</a>
+                                        @endif
+                                    </details>
                                 </div>
                             @elseif($setting->type === 'textarea')
                                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">{{ $setting->label }}</label>

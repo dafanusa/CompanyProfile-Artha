@@ -5,7 +5,6 @@
 @section('content')
     @php
         $companyName = $settings['company_name'] ?? 'PT Artha Buana Primacoal';
-        $comproPdf = $settings['company_profile_pdf'] ?? 'docs/company-profile-pt-artha-buana-primacoal.pdf';
         $region = ab_tr($settings['operational_region'] ?? 'Timika, Papua Tengah');
         $isEn = app()->getLocale() === 'en';
 
@@ -75,15 +74,13 @@
 
                     <!-- Action Buttons -->
                     <div class="ab-hero-item mt-8 flex flex-wrap items-center gap-3.5" style="--ab-delay: 250ms;">
-                        @if($comproPdf)
-                            <a href="{{ asset($comproPdf) }}" target="_blank" rel="noopener"
-                               class="ab-touchable inline-flex items-center gap-2.5 px-7 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#0B1526] text-sm sm:text-base font-extrabold shadow-2xl shadow-emerald-950/50 ring-1 ring-emerald-300/50 transition-all hover:-translate-y-0.5">
-                                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                                </svg>
-                                <span>{{ __('ui.buttons.download_company_profile') }}</span>
-                            </a>
-                        @endif
+                        <a href="{{ route('profile.pdf') }}" target="_blank" rel="noopener"
+                           class="ab-touchable inline-flex items-center gap-2.5 px-7 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#0B1526] text-sm sm:text-base font-extrabold shadow-2xl shadow-emerald-950/50 ring-1 ring-emerald-300/50 transition-all hover:-translate-y-0.5">
+                            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                            </svg>
+                            <span>{{ __('ui.buttons.download_company_profile') }}</span>
+                        </a>
 
                         <a href="#profil-perusahaan"
                            class="ab-touchable inline-flex items-center gap-2 px-6 py-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md text-white text-sm sm:text-base font-bold transition-all hover:-translate-y-0.5">
