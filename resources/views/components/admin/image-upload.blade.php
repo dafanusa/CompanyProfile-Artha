@@ -7,7 +7,7 @@
     'previewClass' => 'h-32 w-auto max-w-full object-cover',
 ])
 
-<div x-data="adminPhoto(@js($current ? asset($current) : null))" class="space-y-2.5">
+<div x-data="(typeof adminPhoto === 'function' ? adminPhoto : basicAdminPhoto)(@js($current ? asset($current) : null))" class="space-y-2.5">
     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }}</label>
 
     <div class="rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-emerald-500 transition-colors">

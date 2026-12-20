@@ -118,7 +118,7 @@
     <div x-data="{
             activeDept: @js($activeDepartment ?: 'ALL'),
             searchQuery: '',
-            expandedId: @js($careers->first()?->id),
+            expandedId: null,
             selectedCareerId: @js(old('career_id', $careers->first()?->id ?? '')),
             choosePosition(careerId) {
                 this.selectedCareerId = String(careerId);

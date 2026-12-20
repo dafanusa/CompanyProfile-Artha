@@ -120,7 +120,9 @@
                 </div>
 
                 <!-- Upload Tambah 1 Foto Langsung -->
-                <form x-data="adminPhoto()" action="{{ route('admin.projects.images.store', $project) }}" class="shrink-0"
+                <form x-data="galleryPhoto(typeof adminPhoto === 'function' ? adminPhoto : basicAdminPhoto)"
+                      @submit="startUpload($event)" @pageshow.window="uploading = false"
+                      action="{{ route('admin.projects.images.store', $project) }}" class="shrink-0"
                       method="POST"
                       enctype="multipart/form-data">
                     @csrf
@@ -157,7 +159,9 @@
                             <div class="p-3 space-y-2.5 bg-white flex-1 flex flex-col justify-between">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <!-- Ganti Foto -->
-                                    <form x-data="adminPhoto()" action="{{ route('admin.projects.images.replace', [$project, $img]) }}" method="POST" enctype="multipart/form-data">
+                                    <form x-data="galleryPhoto(typeof adminPhoto === 'function' ? adminPhoto : basicAdminPhoto)"
+                                          @submit="startUpload($event)" @pageshow.window="uploading = false"
+                                          action="{{ route('admin.projects.images.replace', [$project, $img]) }}" method="POST" enctype="multipart/form-data">
                                         @csrf @method('PATCH')
                                         <label for="ganti-foto-{{ $img->id }}" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0B1526] text-[#0B1526] hover:text-white text-xs font-bold cursor-pointer transition-colors">
                                             <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

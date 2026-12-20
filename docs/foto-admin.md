@@ -18,6 +18,10 @@ memory_limit = 256M
 
 4. Jalankan `php artisan view:clear` jika hosting menyimpan cache tampilan lama. Uji tambah dan ganti foto lalu periksa gambar di halaman proyek publik.
 
+Jika tidak ada respons setelah memilih foto, cek apakah file JavaScript yang dimuat halaman admin sesuai dengan entri `resources/js/app.js` di `public/build/manifest.json`. Jika direktori publik hosting terpisah di `public_html`, letakkan isi `public/build` di `public_html/build`. Unggah aset sebelum mengganti manifest. Segarkan cache halaman admin setelah pemasangan.
+
+Jika Alpine aktif tetapi versi JavaScript lama belum menyediakan `adminPhoto`, formulir akan mengirim foto seperti JPG atau PNG langsung ke PHP untuk diproses. Dalam kondisi ini, batas unggahan hosting berlaku untuk file asli. HEIC, HEIF, SVG, dan ICO memerlukan aset JavaScript terbaru.
+
 Ukuran file dan resolusi merupakan dua batas berbeda. Permintaan langsung tanpa pengecilan di browser dapat ditolak bila melebihi 64 juta piksel atau perkiraan kebutuhan memori GD melampaui memori PHP yang tersedia. Foto beresolusi sangat tinggi juga dapat melampaui kapasitas perangkat pengguna.
 
 Jika muncul 403 saat menyimpan, catat jam kejadian, URL dan kode permintaan jika tersedia. Cocokkan dengan log server, firewall dan Laravel. Perubahan batas ukuran tidak memastikan penyebab 403.

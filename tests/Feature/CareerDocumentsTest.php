@@ -46,6 +46,8 @@ class CareerDocumentsTest extends TestCase
             ->assertDontSee('Tanggung Jawab Utama');
 
         $this->withSession(['locale' => 'id'])->get(route('careers.index'))->assertOk()
+            ->assertSee('expandedId: null', false)
+            ->assertSee('aria-controls="qualifications-'.$career->id.'"', false)
             ->assertSeeTextInOrder([
                 'Persyaratan Berkas Lamaran', 'CV terbaru', 'Surat lamaran kerja',
                 self::POSITION['summary'], 'Pengalaman di bengkel',

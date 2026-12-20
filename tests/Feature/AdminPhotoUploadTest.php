@@ -61,7 +61,10 @@ class AdminPhotoUploadTest extends TestCase
             ->assertSee('src="'.asset($second->image_path).'" alt="Cover proyek saat ini"', false)
             ->assertDontSee('name="featured_image"', false)
             ->assertSee('href="#galeri-proyek"', false)
+            ->assertSee('Mengunggah foto')
             ->assertSeeText('Tambah Foto')->assertSeeText('Ganti Foto')->assertSeeText('Jadikan Cover');
+        $this->assertSame(1, substr_count($page->getContent(), 'function basicAdminPhoto('));
+        $this->assertSame(3, substr_count($page->getContent(), 'handleFile($event, true)'));
         foreach (['tambah-foto' => 'Tambah Foto', "ganti-foto-{$first->id}" => 'Ganti Foto', "ganti-foto-{$second->id}" => 'Ganti Foto'] as $id => $label) {
             $this->assertMatchesRegularExpression('~<label for="'.$id.'"[^>]*>\s*<svg\b.*?</svg>\s*'.$label.'\s*</label>~s', $page->getContent());
             $page->assertSee('id="'.$id.'" type="file"', false);
