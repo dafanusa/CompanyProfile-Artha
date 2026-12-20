@@ -11,6 +11,12 @@ class Project extends Model
 {
     use HasActiveOrderedScopes;
 
+    public const WORK_TYPES = ['project', 'renovation', 'maintenance'];
+
+    protected $attributes = [
+        'work_type' => 'project',
+    ];
+
     protected $fillable = [
         'project_category_id',
         'title',
@@ -20,6 +26,7 @@ class Project extends Model
         'client_name',
         'location',
         'completion_year',
+        'work_type',
         'status',
         'featured_image',
         'scope_highlights',

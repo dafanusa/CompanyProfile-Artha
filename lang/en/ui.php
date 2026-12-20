@@ -140,7 +140,11 @@ return [
         'filter_all' => 'All',
         'filter_completed' => 'Completed',
         'filter_progress' => 'Progress',
-        'project_tag' => 'PROJECT',
+        'work_types' => [
+            'project' => 'Project',
+            'renovation' => 'Renovation',
+            'maintenance' => 'Maintenance',
+        ],
         'by_admin' => 'By Admin',
         'photos' => 'Photos',
         'unit' => 'Units',

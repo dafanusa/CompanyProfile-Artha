@@ -63,7 +63,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-600 text-[11px] font-extrabold uppercase tracking-wide">
-                        {{ __('ui.labels.project_tag') }}
+                        {{ __('ui.labels.work_types.'.$project->work_type) }}
                     </span>
                     <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase tracking-wide {{ $project->status === 'ongoing' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-700' }}">
                         {{ $project->status === 'ongoing' ? __('ui.labels.status_ongoing') : __('ui.labels.status_completed') }}

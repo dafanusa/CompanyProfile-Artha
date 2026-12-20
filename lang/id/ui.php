@@ -140,7 +140,11 @@ return [
         'filter_all' => 'Semua',
         'filter_completed' => 'Selesai',
         'filter_progress' => 'Proses',
-        'project_tag' => 'PROYEK',
+        'work_types' => [
+            'project' => 'Proyek',
+            'renovation' => 'Renovasi',
+            'maintenance' => 'Pemeliharaan',
+        ],
         'by_admin' => 'Oleh Admin',
         'photos' => 'Foto',
         'unit' => 'Unit',

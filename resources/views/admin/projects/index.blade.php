@@ -22,6 +22,7 @@
                 <tr>
                     <th class="px-5 py-3.5">Proyek</th>
                     <th class="px-5 py-3.5">Kategori</th>
+                    <th class="px-5 py-3.5">Jenis Pekerjaan</th>
                     <th class="px-5 py-3.5">Galeri</th>
                     <th class="px-5 py-3.5">Status</th>
                     <th class="px-5 py-3.5 text-right">Aksi</th>
@@ -35,6 +36,7 @@
                             <div class="text-xs text-slate-500">{{ $project->location }} ({{ $project->completion_year }})</div>
                         </td>
                         <td class="px-5 py-3.5 text-xs font-semibold text-slate-600">{{ $project->category->name ?? '-' }}</td>
+                        <td class="px-5 py-3.5 text-xs font-bold text-blue-600">{{ __('ui.labels.work_types.'.$project->work_type, [], 'id') }}</td>
                         <td class="px-5 py-3.5 text-xs font-bold text-emerald-600">{{ $project->images_count }} Foto</td>
                         <td class="px-5 py-3.5">
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $project->status === 'ongoing' ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-100 text-emerald-700' }}">

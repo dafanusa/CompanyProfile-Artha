@@ -10,6 +10,7 @@ use App\Models\ProjectImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -287,6 +288,7 @@ class ProjectController extends Controller
             'client_name' => ['nullable', 'string', 'max:150'],
             'location' => ['nullable', 'string', 'max:150'],
             'completion_year' => ['nullable', 'string', 'max:20'],
+            'work_type' => ['sometimes', 'required', 'string', Rule::in(Project::WORK_TYPES)],
             'status' => ['required', 'in:completed,ongoing'],
             'featured_image' => $this->imageUploadRules(),
             'sort_order' => ['nullable', 'integer', 'min:0'],
