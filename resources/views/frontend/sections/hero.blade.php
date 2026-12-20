@@ -6,15 +6,10 @@
     $heroPoster = asset(is_file(public_path('images/hero/hero.webp'))
         ? 'images/hero/hero.webp'
         : (($settings['hero_background_image'] ?? null) ?: 'images/hero/arthabuana-team-hero.jpg'));
-    $rawHeroVideo = $settings['company_video_path'] ?? 'videos/video artha.mp4';
-    $heroVideoUrl = ab_video_url($rawHeroVideo);
-    $hasHeroVideo = $heroVideoUrl !== null;
-    $heroVideoExt = $hasHeroVideo ? (strtolower(pathinfo($rawHeroVideo, PATHINFO_EXTENSION)) ?: 'mp4') : 'mp4';
-    $heroVideoMime = match ($heroVideoExt) {
-        'webm' => 'video/webm',
-        'ogg', 'ogv' => 'video/ogg',
-        default => 'video/mp4',
-    };
+    $heroVideos = array_filter([
+        'ab-hero-video' => ab_video_url($settings['company_video_path'] ?? 'videos/video artha.mp4'),
+        'ab-hero-video-next' => ab_video_url('videos/Video Artha 2.mp4'),
+    ]);
 
     $primaryCta = ab_tr($settings['hero_primary_cta_text'] ?? 'Pelajari Jasa Layanan');
     $secondaryCta = ab_tr($settings['hero_secondary_cta_text'] ?? 'Konsultasi Penawaran');
@@ -41,7 +36,9 @@
             inset: 0;
             background: linear-gradient(180deg, rgb(11 21 38 / 28%), transparent 35%, rgb(11 21 38 / 52%));
         }
-        #ab-hero-video.is-playing + #ab-hero-photo { opacity: 0; }
+        #beranda video { opacity: 0; }
+        #beranda video.is-playing { opacity: 1; }
+        #ab-hero-photo.is-hidden { opacity: 0; }
         @media (prefers-reduced-motion: reduce) {
             #ab-hero-photo { transition: none; }
         }
@@ -50,17 +47,15 @@
 
 <section id="beranda" class="relative pt-28 sm:pt-32 bg-[#0B1526] text-white overflow-hidden min-h-screen flex flex-col justify-between">
     <div class="absolute inset-0 bg-[#0B1526]">
-        @if($heroVideoUrl)
-            <video id="ab-hero-video"
-                   poster="{{ $heroPoster }}"
+        @foreach ($heroVideos as $videoId => $videoUrl)
+            <video id="{{ $videoId }}"
+                   src="{{ $videoUrl }}"
                    muted
                    playsinline
                    preload="auto"
                    aria-hidden="true"
-                   class="w-full h-full object-cover object-center opacity-100">
-                <source src="{{ $heroVideoUrl }}" type="{{ $heroVideoMime }}">
-            </video>
-        @endif
+                   class="absolute inset-0 w-full h-full object-cover object-center"></video>
+        @endforeach
         <div id="ab-hero-photo" aria-hidden="true" class="absolute inset-0 pointer-events-none">
             <img src="{{ $heroPoster }}" alt="" width="1600" height="900" fetchpriority="high"
                  class="w-full h-full object-cover object-center">
@@ -140,75 +135,94 @@
     </div>
 </section>
 
-@if($heroVideoUrl)
+@if($heroVideos)
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', function () {
-                const heroVideo = document.getElementById('ab-hero-video');
-                const photo = document.querySelector('#ab-hero-photo img');
-                if (!heroVideo || !photo) return;
+                const videos = [...document.querySelectorAll('#beranda video')];
+                const firstVideo = document.getElementById('ab-hero-video');
+                const photo = document.getElementById('ab-hero-photo');
+                const image = photo.querySelector('img');
 
                 const PHOTO_MS = 4000;
-                const VIDEO_SECONDS = 35;
+                const FIRST_VIDEO_SECONDS = 35;
                 let inView = !('IntersectionObserver' in window);
-                let showingPhoto = true;
+                let current = null;
                 let photoTimer;
-                heroVideo.muted = true;
+                let cutTimer;
 
-                const showPhoto = () => heroVideo.classList.remove('is-playing');
-                function playVideo() {
-                    heroVideo.play().catch(error => {
-                        if (error.name !== 'AbortError') showPhoto();
-                    });
+                function advance() {
+                    clearTimeout(cutTimer);
+                    current?.pause();
+                    const nextIndex = videos.indexOf(current) + 1;
+                    current = videos.slice(nextIndex).find(video => !video.error) ?? null;
+                    if (current) {
+                        current.currentTime = 0;
+                    } else {
+                        photo.classList.remove('is-hidden');
+                    }
+                    syncPlayback();
                 }
 
                 function syncPlayback() {
                     clearTimeout(photoTimer);
                     if (!inView || document.hidden) {
-                        heroVideo.pause();
+                        clearTimeout(cutTimer);
+                        current?.pause();
                         return;
                     }
-                    if (!showingPhoto) {
-                        if (heroVideo.paused) playVideo();
+                    if (!current) {
+                        if (image.complete && videos.some(video => !video.error)) {
+                            photoTimer = setTimeout(advance, image.naturalWidth ? PHOTO_MS : 0);
+                        }
                         return;
                     }
 
-                    // Count from image load, and keep the last video frame under the fade.
-                    if (!photo.complete) return;
-                    photoTimer = setTimeout(() => {
-                        showingPhoto = false;
-                        if (heroVideo.currentTime > 0) heroVideo.currentTime = 0;
-                        playVideo();
-                    }, photo.naturalWidth ? PHOTO_MS : 0);
+                    const video = current;
+                    if (video.paused) {
+                        video.play().catch(error => {
+                            if (video === current && error.name !== 'AbortError') advance();
+                        });
+                    }
                 }
 
-                function startPhotoBreak() {
-                    if (showingPhoto) return;
-                    showingPhoto = true;
-                    heroVideo.pause();
-                    showPhoto();
-                    syncPlayback();
+                function checkFirstVideo() {
+                    clearTimeout(cutTimer);
+                    if (current !== firstVideo || firstVideo.paused) return;
+                    const remaining = FIRST_VIDEO_SECONDS - firstVideo.currentTime;
+                    if (remaining <= 0) {
+                        advance();
+                    } else if (remaining < 1) {
+                        cutTimer = setTimeout(checkFirstVideo, Math.max(16, remaining * 1000 / firstVideo.playbackRate));
+                    }
                 }
 
-                heroVideo.addEventListener('playing', () => {
-                    if (!showingPhoto) heroVideo.classList.add('is-playing');
+                firstVideo?.addEventListener('timeupdate', checkFirstVideo);
+                videos.forEach(video => {
+                    video.muted = true;
+                    video.addEventListener('playing', () => {
+                        if (current !== video) return;
+                        // Keep the previous frame visible until the next clip starts.
+                        videos.forEach(clip => clip.classList.toggle('is-playing', clip === video));
+                        photo.classList.add('is-hidden');
+                    });
+                    const finish = () => {
+                        if (current === video) advance();
+                    };
+                    video.addEventListener('ended', finish);
+                    video.addEventListener('error', finish);
                 });
-                heroVideo.addEventListener('timeupdate', () => {
-                    if (heroVideo.currentTime >= VIDEO_SECONDS) startPhotoBreak();
-                });
-                heroVideo.addEventListener('ended', startPhotoBreak);
-                heroVideo.addEventListener('error', showPhoto, true);
-                heroVideo.addEventListener('emptied', showPhoto);
-                photo.addEventListener('load', syncPlayback, { once: true });
-                photo.addEventListener('error', syncPlayback, { once: true });
+                image.addEventListener('load', syncPlayback, { once: true });
+                image.addEventListener('error', syncPlayback, { once: true });
                 document.addEventListener('visibilitychange', syncPlayback);
+                window.addEventListener('pageshow', syncPlayback);
 
                 if ('IntersectionObserver' in window) {
                     const observer = new IntersectionObserver(([entry]) => {
                         inView = entry.isIntersecting;
                         syncPlayback();
                     });
-                    observer.observe(heroVideo);
+                    observer.observe(photo);
                 } else {
                     syncPlayback();
                 }
