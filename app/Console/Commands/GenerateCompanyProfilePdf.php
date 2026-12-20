@@ -25,6 +25,7 @@ class GenerateCompanyProfilePdf extends Command
 
         try {
             $pdf = $profile->contents();
+            $this->line($profile->diagnosis());
             if ($output) {
                 $path = public_path($output);
                 File::ensureDirectoryExists(dirname($path));

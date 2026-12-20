@@ -19,7 +19,7 @@ use App\Models\Service;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Models\WebsiteSetting;
-use Dompdf\Dompdf;
+use App\Support\CompanyProfilePdf;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -70,7 +70,7 @@ class DashboardController extends Controller
         $readinessChecks = [
             ['label' => 'Logo & Identitas Brand', 'ok' => ! empty($settings['company_logo'])],
             ['label' => 'Foto Hero Beranda', 'ok' => ! empty($settings['hero_background_image'])],
-            ['label' => 'Company Profile (PDF)', 'ok' => class_exists(Dompdf::class) && extension_loaded('gd')],
+            ['label' => 'Company Profile (PDF)', 'ok' => CompanyProfilePdf::rendererAvailable() && extension_loaded('gd')],
             ['label' => 'Video Company Profile', 'ok' => ! empty($settings['company_video_path'])],
             ['label' => 'Portofolio Proyek (≥ 3)', 'ok' => $totalProjects >= 3],
             ['label' => 'Mitra & Klien Strategis', 'ok' => $stats['partners'] >= 3],

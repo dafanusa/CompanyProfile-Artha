@@ -34,6 +34,44 @@ class CompanyProfilePdfTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_missing_dompdf_serves_a_current_summary_on_both_urls_without_caching_it_as_the_full_pdf(): void
+    {
+        $this->freezeTime();
+        $profile = new class extends CompanyProfilePdf
+        {
+            public static function rendererAvailable(): bool
+            {
+                return false;
+            }
+        };
+        $this->app->instance(CompanyProfilePdf::class, $profile);
+        $category = ProjectCategory::create(['name' => 'Sipil', 'slug' => 'sipil']);
+        foreach (range(1, 8) as $number) {
+            $project = Project::create([
+                'title' => "Proyek ($number)", 'slug' => "proyek-$number",
+                'project_category_id' => $category->id,
+                'short_description' => 'Gedung', 'is_active' => $number !== 8,
+                'featured_image' => $number === 7 ? 'images/team/irfandy-rahman.jpg' : null,
+            ]);
+        }
+
+        $pdf = $this->get(route('profile.pdf'))->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')->getContent();
+        $this->assertStringStartsWith('%PDF-', $pdf);
+        $this->assertStringEndsWith("%%EOF\n", $pdf);
+        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        $this->assertStringContainsString('Proyek \(7\)', $pdf);
+        $this->assertStringContainsString('Proyek \(2\)', $pdf);
+        $this->assertStringNotContainsString('Proyek \(1\)', $pdf);
+        $this->assertStringNotContainsString('Proyek \(8\)', $pdf);
+        $this->assertStringNotContainsString('Dompdf', $pdf);
+        $this->assertStringContainsString('PDF ringkas aktif', $profile->diagnosis());
+        $this->assertFalse(cache()->store('file')->has('company-profile.pdf'));
+
+        $project->update(['title' => 'Baru diterbitkan', 'is_active' => true]);
+        $this->get('/docs/'.CompanyProfilePdf::FILENAME)->assertOk()->assertSee('Baru diterbitkan');
+    }
+
     public function test_download_shows_six_most_recent_active_projects_even_when_not_featured(): void
     {
         $this->freezeTime();
@@ -119,7 +157,7 @@ class CompanyProfilePdfTest extends TestCase
     public function test_command_and_download_follow_the_same_active_website_sections(): void
     {
         $this->seed([WebsiteSettingSeeder::class, CompanyContentSeeder::class]);
-        $this->artisan('compro:generate-pdf')->assertSuccessful();
+        $this->artisan('compro:generate-pdf')->expectsOutput('PDF utama siap.')->assertSuccessful();
 
         $url = route('profile.pdf');
         $original = $this->get($url)->assertOk()->getContent();
