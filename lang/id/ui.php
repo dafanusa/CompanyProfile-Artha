@@ -137,6 +137,10 @@ return [
     'labels' => [
         'all' => 'Semua',
         'all_categories' => 'Semua Kategori',
+        'project_category' => 'Kategori Proyek',
+        'project_status' => 'Status Proyek',
+        'search_categories' => 'Cari kategori...',
+        'no_categories_found' => 'Kategori tidak ditemukan.',
         'filter_all' => 'Semua',
         'filter_completed' => 'Selesai',
         'filter_progress' => 'Proses',

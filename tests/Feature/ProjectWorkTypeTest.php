@@ -40,16 +40,19 @@ class ProjectWorkTypeTest extends TestCase
         $this->get(route('admin.projects.edit', $project))->assertOk()
             ->assertSee('value="renovation" selected', false);
         $this->withSession(['locale' => 'id'])->get(route('projects.index'))->assertOk()
+            ->assertSee('background-color: #fef08a')
             ->assertSeeTextInOrder(['Gedung', 'Renovasi', 'Selesai', 'Kantor Utama']);
 
         $this->put(route('admin.projects.update', $project), $data + ['work_type' => 'maintenance'])
             ->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('maintenance', $project->fresh()->work_type);
-        $this->get(route('admin.projects.index'))->assertOk()->assertSeeText('Pemeliharaan');
+        $this->get(route('admin.projects.index'))->assertOk()
+            ->assertSee('background-color: #fee2e2')->assertSeeText('Pemeliharaan');
         foreach (['home', 'projects.index'] as $route) {
             $this->withSession(['locale' => 'id'])->get(route($route))->assertOk()
                 ->assertSeeTextInOrder(['Gedung', 'Pemeliharaan', 'Selesai', 'Kantor Utama']);
             $this->withSession(['locale' => 'en'])->get(route($route))->assertOk()
+                ->assertSee('background-color: #fee2e2')
                 ->assertSeeTextInOrder(['Maintenance', 'Completed', 'Kantor Utama']);
         }
     }
@@ -65,6 +68,7 @@ class ProjectWorkTypeTest extends TestCase
         $this->post(route('admin.projects.store'), $data)->assertSessionHasNoErrors();
         $project = Project::sole();
         $this->assertSame('project', $project->work_type);
+        $this->get(route('projects.index'))->assertOk()->assertSee('background-color: #eff6ff');
         $this->put(route('admin.projects.update', $project), $data + ['work_type' => 'other'])
             ->assertSessionHasErrors('work_type');
         $this->assertSame('project', $project->fresh()->work_type);

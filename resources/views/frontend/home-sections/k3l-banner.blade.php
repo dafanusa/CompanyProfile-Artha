@@ -5,7 +5,7 @@
     $k3Quote = ab_tr($settings['k3l_quote'] ?? 'Menolak Kerja Jika Tidak Aman');
     $k3Subtext = ab_tr($settings['k3l_quote_subtext'] ?? 'Stop Work Authority — Setiap pekerja berhak menghentikan pekerjaan bila ditemukan kondisi tidak aman.');
 
-    $tallPhotoPrimary = file_exists(public_path('images/hse/k3l-hero-bg.jpg')) ? 'images/hse/k3l-hero-bg.jpg' : 'images/hero/arthabuana-team-hero.jpg';
+    $tallPhotoPrimary = 'images/hse/k3l-briefing.jpg';
     $tallPhotoHover = file_exists(public_path('images/articles/articles-hero-bg.jpg')) ? 'images/articles/articles-hero-bg.jpg' : $tallPhotoPrimary;
     $widePhotoPrimary = file_exists(public_path('images/services/services-hero-bg.jpg')) ? 'images/services/services-hero-bg.jpg' : 'images/projects/projects-hero-bg.jpg';
     $widePhotoHover = file_exists(public_path('images/projects/projects-hero-bg.jpg')) ? 'images/projects/projects-hero-bg.jpg' : $widePhotoPrimary;
@@ -22,7 +22,8 @@
                 <div class="group relative rounded-2xl overflow-hidden bg-[#0B1526] border border-slate-700/70 shadow-2xl aspect-[4/5]">
                     <img src="{{ asset($tallPhotoPrimary) }}"
                          alt="{{ $k3Title }}"
-                         class="w-full h-full object-cover object-[center_35%] transition-all duration-700 group-hover:scale-105 group-hover:opacity-0">
+                         class="w-full h-full object-cover transition-all duration-700 group-hover:scale-105 group-hover:opacity-0"
+                         style="object-position: 24% center">
                     <img src="{{ asset($tallPhotoHover) }}"
                          alt="{{ $k3Title }}"
                          class="absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-105 transition-all duration-700 group-hover:opacity-100 group-hover:scale-100">

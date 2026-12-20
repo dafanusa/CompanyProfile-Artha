@@ -137,6 +137,10 @@ return [
     'labels' => [
         'all' => 'All',
         'all_categories' => 'All Categories',
+        'project_category' => 'Project Category',
+        'project_status' => 'Project Status',
+        'search_categories' => 'Search categories...',
+        'no_categories_found' => 'No categories found.',
         'filter_all' => 'All',
         'filter_completed' => 'Completed',
         'filter_progress' => 'Progress',

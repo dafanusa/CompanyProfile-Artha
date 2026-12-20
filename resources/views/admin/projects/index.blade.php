@@ -36,7 +36,9 @@
                             <div class="text-xs text-slate-500">{{ $project->location }} ({{ $project->completion_year }})</div>
                         </td>
                         <td class="px-5 py-3.5 text-xs font-semibold text-slate-600">{{ $project->category->name ?? '-' }}</td>
-                        <td class="px-5 py-3.5 text-xs font-bold text-blue-600">{{ __('ui.labels.work_types.'.$project->work_type, [], 'id') }}</td>
+                        <td class="px-5 py-3.5">
+                            <x-work-type-badge :type="$project->work_type" locale="id" class="text-xs font-bold" />
+                        </td>
                         <td class="px-5 py-3.5 text-xs font-bold text-emerald-600">{{ $project->images_count }} Foto</td>
                         <td class="px-5 py-3.5">
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $project->status === 'ongoing' ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-100 text-emerald-700' }}">

@@ -7,9 +7,10 @@
     <section class="relative bg-[#0B1526] text-white pt-14 pb-24 sm:pt-20 sm:pb-28 border-b border-slate-800 overflow-hidden">
         <!-- Toolbox Meeting Photo + Directional Scrim -->
         <div class="absolute inset-0">
-            <img src="{{ asset('images/hse/k3l-hero-bg.jpg') }}"
+            <img src="{{ asset('images/hse/k3l-briefing.jpg') }}"
                  alt="{{ __('ui.sections.hse_page_title') }}"
-                 class="w-full h-full object-cover object-[center_35%] opacity-85">
+                 class="w-full h-full object-cover opacity-85"
+                 style="object-position: center 33%">
             <div class="absolute inset-0 bg-gradient-to-r from-[#0B1526]/95 via-[#0B1526]/75 lg:via-[#0B1526]/58 to-[#0B1526]/25"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-[#0B1526] via-[#0B1526]/35 to-[#0B1526]/45"></div>
             <div class="pointer-events-none absolute -top-20 right-0 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
