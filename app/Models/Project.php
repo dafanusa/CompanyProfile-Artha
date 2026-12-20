@@ -59,6 +59,13 @@ class Project extends Model
         return $this->hasMany(ProjectImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    public function coverPath(): ?string
+    {
+        return $this->featured_image
+            ?: $this->images->firstWhere('is_cover', true)?->image_path
+            ?: $this->images->first()?->image_path;
+    }
+
     /**
      * Testimonials associated with this project.
      */

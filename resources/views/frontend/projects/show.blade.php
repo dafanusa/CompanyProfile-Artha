@@ -4,6 +4,11 @@
 @section('meta_description', ab_tr($project->short_description))
 
 @section('content')
+    @php
+        $detailGalleryPayload = \App\Support\ProjectGallery::forProject($project);
+        $detailPhotos = $detailGalleryPayload['images'];
+    @endphp
+
     <section class="bg-[#0B1526] text-white py-14 sm:py-18 border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav class="flex items-center gap-2 text-xs text-slate-400 mb-6">
@@ -42,7 +47,7 @@
                 </div>
                 <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">
                     <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">{{ __('ui.labels.documentation') }}</span>
-                    <span class="text-sm font-bold text-emerald-400">{{ $project->images->count() }} {{ __('ui.labels.photos') }}</span>
+                    <span class="text-sm font-bold text-emerald-400">{{ count($detailPhotos) }} {{ __('ui.labels.photos') }}</span>
                 </div>
             </div>
         </div>
@@ -50,37 +55,16 @@
 
     <section class="py-16 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <!-- Description + Highlights -->
+            <!-- Ringkasan proyek -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-8 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-7 sm:p-9 space-y-4">
                     <h2 class="text-2xl font-extrabold text-slate-900">{{ __('ui.labels.project_summary') }}</h2>
                     <p class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
                         {{ ab_tr($project->short_description) }}
                     </p>
-                    @if($project->description)
-                        <div class="text-sm sm:text-base text-slate-600 leading-relaxed space-y-3 pt-2 border-t border-slate-200">
-                            @foreach(preg_split('/\r\n\r\n|\n\n/', trim(ab_tr($project->description))) as $p)
-                                <p>{{ $p }}</p>
-                            @endforeach
-                        </div>
-                    @endif
                 </div>
 
                 <div class="lg:col-span-4 space-y-5">
-                    @if(is_array($project->scope_highlights) && count($project->scope_highlights) > 0)
-                        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900 mb-4">{{ __('ui.labels.achievement_highlights') }}</h3>
-                            <ul class="space-y-3">
-                                @foreach($project->scope_highlights as $hl)
-                                    <li class="flex items-center gap-3 text-sm font-bold text-slate-800">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                                        <span>{{ ab_tr($hl) }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
                     <div class="rounded-2xl bg-[#0B1526] text-white p-6">
                         <h3 class="text-lg font-extrabold">{{ __('ui.labels.similar_project_title') }}</h3>
                         <p class="mt-2 text-xs text-slate-300 leading-relaxed">
@@ -95,17 +79,6 @@
             </div>
 
             <!-- Gallery Grid (Clickable Lightbox) -->
-            @php
-                $detailPhotos = $project->images->map(fn ($img) => [
-                    'url' => asset($img->image_path),
-                    'caption' => ab_tr($project->title),
-                ])->values()->all();
-                $detailGalleryPayload = [
-                    'title' => ab_tr($project->title),
-                    'category' => ab_tr($project->category->name ?? 'Proyek EPC'),
-                    'images' => $detailPhotos,
-                ];
-            @endphp
             <div x-data="{
                     lightboxOpen: false,
                     activeGallery: @js($detailGalleryPayload),
@@ -133,12 +106,12 @@
                  @keydown.window.arrow-left="if (lightboxOpen) prevPhoto()">
                 <h2 class="text-2xl font-extrabold text-slate-900 mb-6">{{ __('ui.labels.field_gallery') }}</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    @foreach($project->images as $idx => $img)
+                    @foreach($detailPhotos as $idx => $photo)
                         <button type="button"
                                 @click="openGallery({{ $idx }})"
                                 class="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-xl hover:border-emerald-400 transition-all text-left cursor-pointer">
                             <div class="aspect-[16/10] bg-[#0B1526] overflow-hidden">
-                                <img src="{{ asset($img->image_path) }}"
+                                <img src="{{ $photo['url'] }}"
                                      alt="{{ ab_tr($project->title) }}"
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             </div>

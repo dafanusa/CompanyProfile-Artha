@@ -1,26 +1,5 @@
 @php
-    $projectGalleriesJson = $projects->mapWithKeys(function ($project) {
-        $images = $project->images->map(fn ($img) => [
-            'url' => asset($img->image_path),
-            'caption' => ab_tr($project->title),
-        ])->values()->all();
-
-        if (empty($images) && $project->featured_image) {
-            $images = [[
-                'url' => asset($project->featured_image),
-                'caption' => $project->title,
-            ]];
-        }
-
-        return [
-            $project->id => [
-                'title' => $project->title,
-                'category' => $project->category->name ?? '',
-                'location' => $project->location ?? '',
-                'images' => $images,
-            ],
-        ];
-    });
+    $projectGalleriesJson = \App\Support\ProjectGallery::forProjects($projects);
 @endphp
 
 <!-- 8. SECTION AKTIVITAS PROYEK / DOKUMENTASI LAPANGAN -->
@@ -93,8 +72,9 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             @foreach($projects as $project)
                 @php
-                    $thumb = $project->featured_image ?: ($project->images->first()?->image_path ?? 'images/projects/gudang-baja-1.svg');
-                    $photoCount = $project->images_count > 0 ? $project->images_count : ($project->featured_image ? 1 : 0);
+                    $photos = $projectGalleriesJson[$project->id]['images'];
+                    $thumb = $photos[0]['url'] ?? asset('images/projects/gudang-baja-1.svg');
+                    $photoCount = count($photos);
                     $catSlug = $project->category->slug ?? '';
                 @endphp
                 <article
@@ -105,7 +85,7 @@
                     class="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
                 >
                     <div class="relative h-56 bg-[#0B1526] overflow-hidden">
-                        <img src="{{ asset($thumb) }}"
+                        <img src="{{ $thumb }}"
                              alt="{{ $project->title }}"
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0B1526]/80 via-transparent to-[#0B1526]/30"></div>

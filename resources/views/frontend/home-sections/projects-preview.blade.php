@@ -1,25 +1,5 @@
 @php
-    $projectGalleriesJson = $projects->mapWithKeys(function ($project) {
-        $images = $project->images->map(fn ($img) => [
-            'url' => asset($img->image_path),
-            'caption' => ab_tr($project->title),
-        ])->values()->all();
-
-        if (empty($images) && $project->featured_image) {
-            $images = [[
-                'url' => asset($project->featured_image),
-                'caption' => ab_tr($project->title),
-            ]];
-        }
-
-        return [
-            $project->id => [
-                'title' => ab_tr($project->title),
-                'category' => ab_tr($project->category->name ?? ''),
-                'images' => $images,
-            ],
-        ];
-    });
+    $projectGalleriesJson = \App\Support\ProjectGallery::forProjects($projects);
 @endphp
 
 <!-- PREVIEW 3 PROYEK PILIHAN -->

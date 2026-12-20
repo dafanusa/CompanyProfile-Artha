@@ -2,26 +2,42 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Support\AdminPhoto;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+use WeakMap;
 
 trait ManagesUploadsAndSlugs
 {
-    /**
-     * Store an uploaded image on the public disk and remove the previous file if it was stored there.
-     */
-    protected function replacePublicFile(?UploadedFile $file, string $directory, ?string $oldPath = null): ?string
+    /** @var WeakMap<UploadedFile, string> Photos decoded once during validation. */
+    private WeakMap $preparedPhotos;
+
+    protected function replacePublicFile(?UploadedFile $file, string $directory, ?string $oldPath = null, bool $photo = true): ?string
     {
         if (! $file) {
             return $oldPath;
         }
 
+        if ($photo) {
+            $bytes = $this->preparedPhotos[$file] ?? null;
+            $stored = $directory.'/'.Str::uuid().'.webp';
+            if (! $bytes || ! Storage::disk('public')->put($stored, $bytes)) {
+                throw ValidationException::withMessages(['image' => 'Foto gagal disimpan. Periksa ruang penyimpanan server.']);
+            }
+            unset($this->preparedPhotos[$file]);
+        } else {
+            $stored = $file->store($directory, 'public');
+            if (! $stored) {
+                throw ValidationException::withMessages(['files' => 'File gagal disimpan.']);
+            }
+        }
+
         $this->deletePublicFile($oldPath);
 
-        $stored = $file->store($directory, 'public');
-
-        return 'storage/' . $stored;
+        return 'storage/'.$stored;
     }
 
     /**
@@ -79,30 +95,21 @@ trait ManagesUploadsAndSlugs
     }
 
     /**
-     * Flexible image upload validation rules accepting JPG, PNG, WebP, SVG, AVIF, JFIF, HEIC, GIF.
-     *
      * @return list<mixed>
      */
-    protected function imageUploadRules(bool $required = false, int $maxKb = 10240): array
+    protected function imageUploadRules(bool $required = false): array
     {
         return [
+            'bail',
             $required ? 'required' : 'nullable',
             'file',
-            'max:' . $maxKb,
-            function (string $attribute, mixed $value, \Closure $fail): void {
-                if (! $value instanceof UploadedFile) {
-                    return;
+            function (string $attribute, UploadedFile $value, \Closure $fail): void {
+                try {
+                    $this->preparedPhotos ??= new WeakMap;
+                    $this->preparedPhotos[$value] = AdminPhoto::encode($value);
+                } catch (InvalidArgumentException $exception) {
+                    $fail($exception->getMessage());
                 }
-
-                $ext = strtolower($value->getClientOriginalExtension());
-                $mime = strtolower((string) $value->getMimeType());
-                $allowedExts = ['jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'webp', 'gif', 'bmp', 'svg', 'avif', 'heic', 'heif', 'ico'];
-
-                if (str_starts_with($mime, 'image/') || in_array($ext, $allowedExts, true)) {
-                    return;
-                }
-
-                $fail('File yang diunggah harus berupa gambar (JPG, PNG, WebP, SVG, AVIF, atau GIF).');
             },
         ];
     }

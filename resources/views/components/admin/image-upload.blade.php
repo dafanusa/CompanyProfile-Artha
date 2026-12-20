@@ -2,25 +2,12 @@
     'name' => 'image',
     'label' => 'Upload Gambar',
     'current' => null,
-    'accept' => '.jpg,.jpeg,.jfif,.png,.webp,.gif,.svg,.avif,.heic,image/*',
-    'hint' => 'Format JPG, PNG, WebP, SVG, AVIF (maks. 10 MB)',
+    'hint' => null,
     'removeName' => null,
     'previewClass' => 'h-32 w-auto max-w-full object-cover',
 ])
 
-<div x-data="{
-        previewUrl: @js($current ? asset($current) : null),
-        fileName: '',
-        markedRemove: false,
-        handleFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            this.fileName = file.name;
-            this.markedRemove = false;
-            this.previewUrl = URL.createObjectURL(file);
-        }
-     }"
-     class="space-y-2.5">
+<div x-data="adminPhoto(@js($current ? asset($current) : null))" class="space-y-2.5">
     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">{{ $label }}</label>
 
     <div class="rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-emerald-500 transition-colors">
@@ -44,19 +31,21 @@
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
                     </svg>
-                    <span x-text="previewUrl && !markedRemove ? 'Ganti Gambar' : 'Pilih Gambar'"></span>
-                    <input type="file" name="{{ $name }}" accept="{{ $accept }}" @change="handleFile($event)" class="hidden">
+                    <span x-text="busy ? 'Memproses foto…' : (previewUrl && !markedRemove ? 'Ganti Gambar' : 'Pilih Gambar')"></span>
+                    <x-admin.photo-input :name="$name" />
                 </label>
 
                 @if($removeName && $current)
                     <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
-                        <input type="checkbox" name="{{ $removeName }}" value="1" x-model="markedRemove" class="rounded text-rose-600">
+                        <input type="checkbox" name="{{ $removeName }}" value="1" x-model="markedRemove" :disabled="busy" class="rounded text-rose-600">
                         <span>Hapus / Reset</span>
                     </label>
                 @endif
             </div>
 
-            <p class="text-[11px] text-slate-500 truncate" x-text="fileName ? 'File dipilih: ' + fileName : '{{ $hint }}'"></p>
+            <p class="text-[11px] text-slate-500">JPG, JFIF, PNG, WebP, HEIC, HEIF, AVIF, GIF, BMP, SVG atau ICO. Maks. {{ \App\Support\AdminPhoto::MAX_MB }} MB per foto. Disimpan sebagai WebP statis hingga {{ \App\Support\AdminPhoto::MAX_EDGE }} piksel. {{ $hint }}</p>
+            <p class="text-xs text-slate-600 truncate" x-show="fileName" x-text="fileName"></p>
+            <p class="text-xs text-rose-700" role="alert" x-show="error" x-text="error"></p>
         </div>
     </div>
 </div>

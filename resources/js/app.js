@@ -1,7 +1,9 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
+import adminPhoto from './admin-photo';
 
 window.Alpine = Alpine;
+Alpine.data('adminPhoto', adminPhoto);
 Alpine.start();
 
 /**

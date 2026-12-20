@@ -1,25 +1,16 @@
 @php
-    $thumb = $project->featured_image ?: ($project->images->first()?->image_path ?? 'images/projects/gudang-baja-1.svg');
-    $cardPhotos = $project->images->map(fn ($img) => [
-        'url' => asset($img->image_path),
-        'caption' => ab_tr($project->title),
-    ])->values()->all();
-
-    if (empty($cardPhotos)) {
-        $cardPhotos = [[
-            'url' => asset($thumb),
-            'caption' => ab_tr($project->title),
-        ]];
-    }
+    $cardPhotos = $projectGalleriesJson[$project->id]['images'];
+    $thumb = $cardPhotos[0]['url'] ?? asset('images/projects/gudang-baja-1.svg');
     $photoCount = count($cardPhotos);
 @endphp
 
-<article x-data="{ selectedIdx: 0, photos: @js($cardPhotos) }"
+<article x-data="{ selectedIdx: 0 }"
          class="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
     <!-- Top Active Image (Uniform 16:10 Frame — Click opens Lightbox at selectedIdx) -->
     <div @click="openGallery({{ $project->id }}, selectedIdx)"
          class="relative aspect-[16/10] w-full bg-[#0B1526] overflow-hidden cursor-pointer">
-        <img :src="photos[selectedIdx]?.url || @js(asset($thumb))"
+        <img src="{{ $thumb }}"
+             :src="galleries[{{ $project->id }}].images[selectedIdx]?.url || @js($thumb)"
              alt="{{ ab_tr($project->title) }}"
              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
         <div class="absolute inset-0 bg-gradient-to-t from-[#0B1526]/45 via-transparent to-transparent pointer-events-none"></div>

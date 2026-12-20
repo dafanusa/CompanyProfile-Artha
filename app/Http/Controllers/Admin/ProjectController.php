@@ -9,6 +9,7 @@ use App\Models\ProjectCategory;
 use App\Models\ProjectImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -35,7 +36,7 @@ class ProjectController extends Controller
         $categories = ProjectCategory::active()->ordered()->get();
 
         return view('admin.projects.form', [
-            'project' => new Project(),
+            'project' => new Project,
             'categories' => $categories,
         ]);
     }
@@ -44,7 +45,6 @@ class ProjectController extends Controller
     {
         $data = $this->validateProject($request);
         $data['slug'] = $this->generateUniqueSlug(Project::class, ($data['slug'] ?? null) ?: $data['title']);
-        $data['scope_highlights'] = $this->parseLines($request->input('scope_highlights_text'));
         $data['featured_image'] = $this->replacePublicFile($request->file('featured_image'), 'projects');
 
         $project = Project::create($data);
@@ -74,11 +74,12 @@ class ProjectController extends Controller
     {
         $data = $this->validateProject($request);
         $data['slug'] = $this->generateUniqueSlug(Project::class, ($data['slug'] ?? null) ?: $data['title'], $project->id);
-        $data['scope_highlights'] = $this->parseLines($request->input('scope_highlights_text'));
 
         $oldFeatured = $project->featured_image;
         $hasNewFeatured = $request->hasFile('featured_image');
-        $data['featured_image'] = $this->replacePublicFile($request->file('featured_image'), 'projects', $oldFeatured);
+        $data['featured_image'] = $hasNewFeatured
+            ? $this->replacePublicFile($request->file('featured_image'), 'projects')
+            : $oldFeatured;
 
         $project->update($data);
 
@@ -86,14 +87,15 @@ class ProjectController extends Controller
         if ($hasNewFeatured && $data['featured_image']) {
             $firstImage = $project->images()->first();
             if ($firstImage) {
-                if ($firstImage->image_path !== $oldFeatured) {
-                    $this->deletePublicFile($firstImage->image_path);
-                }
+                $oldFirst = $firstImage->image_path;
                 $project->images()->where('id', '!=', $firstImage->id)->update(['is_cover' => false]);
                 $firstImage->update([
                     'image_path' => $data['featured_image'],
                     'is_cover' => true,
                 ]);
+                if ($oldFirst !== $oldFeatured) {
+                    $this->deleteUnusedPhoto($project, $oldFirst);
+                }
             } else {
                 $project->images()->create([
                     'image_path' => $data['featured_image'],
@@ -101,6 +103,7 @@ class ProjectController extends Controller
                     'sort_order' => 1,
                 ]);
             }
+            $this->deleteUnusedPhoto($project, $oldFeatured);
         }
 
         $msg = $hasNewFeatured
@@ -134,7 +137,6 @@ class ProjectController extends Controller
             'image' => $this->imageUploadRules(required: true),
         ], [
             'image.required' => 'Pilih foto untuk ditambahkan ke galeri.',
-            'image.max' => 'Ukuran foto maksimal 10 MB.',
         ]);
 
         $path = $this->replacePublicFile($request->file('image'), 'projects/gallery');
@@ -168,29 +170,33 @@ class ProjectController extends Controller
             'image' => $this->imageUploadRules(required: true),
         ], [
             'image.required' => 'Pilih file foto pengganti terlebih dahulu.',
-            'image.max' => 'Ukuran foto maksimal 10 MB.',
         ]);
 
         $oldPath = $image->image_path;
-        $firstId = $project->images()->value('id');
-        $isFirstOrCover = $image->is_cover || $image->id === $firstId || $project->featured_image === $oldPath;
+        $isCover = $project->coverPath() === $oldPath;
 
-        $newPath = $this->replacePublicFile($request->file('image'), 'projects/gallery', $oldPath);
+        $newPath = $this->replacePublicFile($request->file('image'), 'projects/gallery');
 
         if ($newPath) {
-            $image->update(['image_path' => $newPath]);
-            if ($isFirstOrCover) {
-                if ($project->featured_image && $project->featured_image !== $oldPath) {
-                    $this->deletePublicFile($project->featured_image);
-                }
+            $image->update(['image_path' => $newPath, 'is_cover' => $isCover]);
+            if ($isCover) {
+                $project->images()->where('id', '!=', $image->id)->update(['is_cover' => false]);
                 $project->update(['featured_image' => $newPath]);
             }
+            $this->deleteUnusedPhoto($project, $oldPath);
         }
 
         return redirect()->route('admin.projects.edit', $project)
-            ->with('success', $isFirstOrCover
-                ? 'Foto #1 dan Thumbnail Utama berhasil diganti.'
+            ->with('success', $isCover
+                ? 'Foto galeri dan cover proyek berhasil diganti.'
                 : 'Foto galeri berhasil diganti.');
+    }
+
+    private function deleteUnusedPhoto(Project $project, ?string $path): void
+    {
+        if ($path && $project->featured_image !== $path && ! $project->images()->where('image_path', $path)->exists()) {
+            $this->deletePublicFile($path);
+        }
     }
 
     /**
@@ -200,9 +206,11 @@ class ProjectController extends Controller
     {
         abort_unless($image->project_id === $project->id, 404);
 
-        $project->images()->update(['is_cover' => false]);
-        $image->update(['is_cover' => true]);
-        $project->update(['featured_image' => $image->image_path]);
+        DB::transaction(function () use ($project, $image) {
+            $project->images()->where('id', '!=', $image->id)->update(['is_cover' => false]);
+            $image->update(['is_cover' => true]);
+            $project->update(['featured_image' => $image->image_path]);
+        });
 
         return redirect()->route('admin.projects.edit', $project)
             ->with('success', 'Cover Utama (Thumbnail) berhasil diperbarui.');
@@ -245,8 +253,7 @@ class ProjectController extends Controller
     {
         abort_unless($image->project_id === $project->id, 404);
 
-        $wasCover = $image->is_cover || $project->featured_image === $image->image_path;
-        $this->deletePublicFile($image->image_path);
+        $wasCover = $project->coverPath() === $image->image_path;
         $image->delete();
 
         if ($wasCover) {
@@ -258,6 +265,8 @@ class ProjectController extends Controller
                 $project->update(['featured_image' => null]);
             }
         }
+
+        $this->deleteUnusedPhoto($project, $image->image_path);
 
         return redirect()->route('admin.projects.edit', $project)
             ->with('success', 'Foto galeri berhasil dihapus.');
@@ -273,15 +282,12 @@ class ProjectController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'slug' => ['nullable', 'string', 'max:220'],
             'short_description' => ['required', 'string', 'max:600'],
-            'description' => ['nullable', 'string'],
             'client_name' => ['nullable', 'string', 'max:150'],
             'location' => ['nullable', 'string', 'max:150'],
             'completion_year' => ['nullable', 'string', 'max:20'],
             'status' => ['required', 'in:completed,ongoing'],
             'featured_image' => $this->imageUploadRules(),
             'sort_order' => ['nullable', 'integer', 'min:0'],
-        ], [
-            'featured_image.max' => 'Ukuran thumbnail maksimal 10 MB.',
         ]);
 
         $validated['is_featured'] = $request->boolean('is_featured');

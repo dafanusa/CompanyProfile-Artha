@@ -60,7 +60,7 @@ class WebsiteSettingController extends Controller
                         'video' => 'videos',
                         default => 'settings',
                     };
-                    $setting->value = $this->replacePublicFile($file, $folder, $setting->value);
+                    $setting->value = $this->replacePublicFile($file, $folder, $setting->value, photo: $setting->type === 'image');
                     $setting->save();
                 }
                 continue;

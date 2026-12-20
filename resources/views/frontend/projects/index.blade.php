@@ -4,28 +4,7 @@
 
 @section('content')
     @php
-        $projectGalleriesJson = $projects->mapWithKeys(function ($project) {
-            $images = $project->images->map(fn ($img) => [
-                'url' => asset($img->image_path),
-                'caption' => ab_tr($project->title),
-            ])->values()->all();
-
-            if (empty($images) && $project->featured_image) {
-                $images = [[
-                    'url' => asset($project->featured_image),
-                    'caption' => ab_tr($project->title),
-                ]];
-            }
-
-            return [
-                $project->id => [
-                    'title' => ab_tr($project->title),
-                    'category' => ab_tr($project->category->name ?? ''),
-                    'location' => ab_tr($project->location ?? ''),
-                    'images' => $images,
-                ],
-            ];
-        });
+        $projectGalleriesJson = \App\Support\ProjectGallery::forProjects($projects);
     @endphp
 
     <!-- Cinematic Projects Page Header with Aerial Photo Background -->

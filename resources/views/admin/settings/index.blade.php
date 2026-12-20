@@ -58,8 +58,7 @@
                                     removeName="remove_files[{{ $setting->key }}]"
                                     :label="$setting->label"
                                     :current="$setting->value"
-                                    accept=".jpg,.jpeg,.png,.webp,.svg"
-                                    hint="JPG, PNG, WebP, atau SVG (maks. 4 MB). Perubahan langsung tampil di website."
+                                    hint="Perubahan langsung tampil di website."
                                     :previewClass="$setting->key === 'company_logo' ? 'h-20 w-auto max-w-[200px] object-contain p-2' : 'h-36 w-auto max-w-full object-cover'"
                                 />
                             @elseif($setting->type === 'video')

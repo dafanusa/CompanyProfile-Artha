@@ -17,7 +17,7 @@ class TranslationController extends Controller
     private const SOURCES = [
         'careers' => [Models\Career::class => ['title', 'department', 'employment_type', 'location', 'experience_level', 'application_documents', 'summary', 'requirements']],
         'services' => [Models\Service::class => ['title', 'category_label', 'short_description', 'description', 'scope_of_work', 'technical_standards']],
-        'projects' => [Models\Project::class => ['title', 'location', 'short_description', 'description', 'scope_highlights']],
+        'projects' => [Models\Project::class => ['title', 'location', 'short_description']],
         'equipments' => [Models\Equipment::class => ['name', 'category', 'capacity_spec', 'condition_status', 'description']],
         'articles' => [Models\Article::class => ['title', 'content']],
         'categories' => [Models\ArticleCategory::class => ['name'], Models\ProjectCategory::class => ['name']],
