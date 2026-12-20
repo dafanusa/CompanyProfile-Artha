@@ -6,7 +6,9 @@ Perubahan data dan gambar yang tampil di dokumen memicu pembuatan ulang otomatis
 
 ## Pemasangan di hosting
 
-Jika Composer tersedia, mulai dari langkah 1. Untuk pemasangan lewat File Manager tanpa Composer, gunakan paket `storage/app/private/pdf-profil-hostinger-v2.zip` dari proyek lokal.
+Jika PDF lengkap sudah berfungsi, cukup ekstrak `storage/app/private/pdf-legalitas-halaman-1.zip` di direktori Laravel dan timpa `resources/views/pdf/company-profile.blade.php`. Buka kembali PDF untuk memeriksa tabel Legalitas Perusahaan di halaman pertama.
+
+Untuk pemasangan lengkap dengan Composer, mulai dari langkah 1. Untuk pemasangan lewat File Manager tanpa Composer, gunakan paket `storage/app/private/pdf-profil-hostinger-v3.zip` dari proyek lokal.
 
 - Cadangkan file yang akan ditimpa. Ekstrak ZIP langsung di direktori Laravel yang berisi `artisan` (di hosting ini `public_html`). Gabungkan folder `app` dan `resources` dengan folder yang ada dan timpa file yang namanya sama.
 - Periksa keberadaan `app/Support/CompanyProfileSummaryPdf.php`, `resources/company-profile-pdf/autoload.php` dan `resources/company-profile-pdf/dompdf/dompdf/src/Dompdf.php` tepat di bawah direktori Laravel. Jika ada folder tambahan bernama seperti ZIP, pindahkan isinya satu tingkat ke atas.

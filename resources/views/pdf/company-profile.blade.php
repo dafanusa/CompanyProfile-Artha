@@ -35,15 +35,18 @@
         .tinted { background: #f5f8fb; }
         .small { font-size: 8pt; }
         .compact { font-size: 7.5pt; line-height: 1.25; }
-        .point { margin: 3pt 0 0 7pt; text-indent: -7pt; }
+        .overview { line-height: 1.2; }
+        .overview .eyebrow { margin-top: 6pt; }
+        .overview .cards > tbody > tr > td { padding: 4pt 5pt; }
+        .point { margin: 1.5pt 0 0 7pt; text-indent: -7pt; }
         .point b { color: #059669; }
         .badge { height: 18pt; width: 18pt; vertical-align: middle; margin-right: 3pt; }
-        .strip { background: #0b1526; color: white; padding: 6pt 9pt; margin: 6pt 0; }
-        .strip strong { color: #6ee7b7; }
         .rows th { color: white; background: #0b1526; text-align: left; }
         .rows td, .rows th { padding: 3.5pt 7pt; }
         .rows td { border-bottom: .6pt solid #e2e8f0; }
         .rows tr:nth-child(even) { background: #f5f8fb; }
+        .legalities { page-break-inside: avoid; }
+        .legalities .rows td { padding: 2pt 7pt; }
         .partner { height: 32pt; line-height: 32pt; margin-bottom: 4pt; }
         .partner img { max-width: 68pt; max-height: 31pt; vertical-align: middle; }
         .project h3 { font-size: 8.5pt; }
@@ -92,68 +95,67 @@
     </tr>
 </table>
 
-@if($profileTabs->isNotEmpty())
-    <div class="eyebrow">Tentang Perusahaan</div>
-    <h2>{{ $profileTabs->pluck('tab_label')->join(', ', ' & ') }}</h2>
-    @foreach($profileTabs->chunk(2) as $row)
-        <table class="cards small">
-            <tbody><tr>
-                @foreach($row as $tab)
-                    <td class="tinted">
-                        <h3>{{ $tab->title }}</h3>
-                        <p>{{ trim(strip_tags($tab->narrative)) }}</p>
-                        @foreach($tab->achievements ?? [] as $line)
-                            <p class="point"><b>•</b> &nbsp;{{ $line }}</p>
-                        @endforeach
-                    </td>
-                @endforeach
-            </tr></tbody>
-        </table>
-    @endforeach
-@endif
-
-@if($certifications->isNotEmpty())
-    <div class="eyebrow">{{ $settings['certifications_eyebrow'] ?? 'Standar Mutu & Legalitas' }}</div>
-    <h2>{{ $settings['certifications_title'] ?? 'Standar Mutu & Kepatuhan Konstruksi Terverifikasi' }}</h2>
-    @if(!empty($settings['certifications_description']))
-        <p class="small">{{ $settings['certifications_description'] }}</p>
-    @endif
-    @foreach($certifications->chunk(4) as $row)
-        <table class="cards compact">
-            <tbody><tr>
-                @foreach($row as $cert)
-                    <td>
-                        <div class="tag">
-                            @if($badge = $image($cert->badge_image))
-                                <img class="badge" src="{{ $badge }}" alt="">
-                            @endif
-                            {{ $cert->code }}
-                        </div>
-                        <b>{{ $cert->name }}</b><br>{{ $cert->issuer }}
-                    </td>
-                @endforeach
-            </tr></tbody>
-        </table>
-    @endforeach
-@endif
-
-<div class="strip small">
-    <strong>Prinsip K3L &nbsp; • &nbsp; {{ $settings['k3l_quote'] ?? 'Menolak Kerja Jika Tidak Aman' }}</strong><br>
-    {{ $settings['k3l_quote_subtext'] ?? '' }}
-</div>
-
-@if($legalities)
-    <div class="eyebrow">Legalitas Perusahaan</div>
-    <table class="rows small">
-        @foreach($legalities as $row)
-            @php($english = \App\Support\LocaleTranslator::english($row['label']))
-            <tr>
-                <td style="width: 41%"><b>{{ $row['label'] }}</b> @if($english !== $row['label'])<span class="muted">/ {{ $english }}</span>@endif</td>
-                <td>{{ $row['value'] }}</td>
-            </tr>
+<div class="overview">
+    @if($profileTabs->isNotEmpty())
+        <div class="eyebrow">Tentang Perusahaan</div>
+        <h2>{{ $profileTabs->pluck('tab_label')->join(', ', ' & ') }}</h2>
+        @foreach($profileTabs->chunk(2) as $row)
+            <table class="cards small">
+                <tbody><tr>
+                    @foreach($row as $tab)
+                        <td class="tinted">
+                            <h3>{{ $tab->title }}</h3>
+                            <p>{{ trim(strip_tags($tab->narrative)) }}</p>
+                            @foreach($tab->achievements ?? [] as $line)
+                                <p class="point"><b>•</b> &nbsp;{{ $line }}</p>
+                            @endforeach
+                        </td>
+                    @endforeach
+                </tr></tbody>
+            </table>
         @endforeach
-    </table>
-@endif
+    @endif
+
+    @if($certifications->isNotEmpty())
+        <div class="eyebrow">{{ $settings['certifications_eyebrow'] ?? 'Standar Mutu & Legalitas' }}</div>
+        <h2>{{ $settings['certifications_title'] ?? 'Standar Mutu & Kepatuhan Konstruksi Terverifikasi' }}</h2>
+        @if(!empty($settings['certifications_description']))
+            <p class="small">{{ $settings['certifications_description'] }}</p>
+        @endif
+        @foreach($certifications->chunk(4) as $row)
+            <table class="cards compact">
+                <tbody><tr>
+                    @foreach($row as $cert)
+                        <td>
+                            <div class="tag">
+                                @if($badge = $image($cert->badge_image))
+                                    <img class="badge" src="{{ $badge }}" alt="">
+                                @endif
+                                {{ $cert->code }}
+                            </div>
+                            <b>{{ $cert->name }}</b><br>{{ $cert->issuer }}
+                        </td>
+                    @endforeach
+                </tr></tbody>
+            </table>
+        @endforeach
+    @endif
+
+    @if($legalities)
+        <div class="legalities">
+            <div class="eyebrow">Legalitas Perusahaan</div>
+            <table class="rows small">
+                @foreach($legalities as $row)
+                    @php($english = \App\Support\LocaleTranslator::english($row['label']))
+                    <tr>
+                        <td style="width: 41%"><b>{{ $row['label'] }}</b> @if($english !== $row['label'])<span class="muted">/ {{ $english }}</span>@endif</td>
+                        <td>{{ $row['value'] }}</td>
+                    </tr>
+                @endforeach
+            </table>
+        </div>
+    @endif
+</div>
 
 @if($services->isNotEmpty() || $equipments->isNotEmpty() || $partners->isNotEmpty() || $hseActivities->isNotEmpty())
     <div class="section">
