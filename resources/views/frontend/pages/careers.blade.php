@@ -2,6 +2,34 @@
 
 @section('title', __('ui.nav.careers') . ' — ' . ($siteSettings['company_name'] ?? 'PT Artha Buana Primacoal'))
 
+@push('styles')
+    <style>
+        .career-with-poster {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) min(32%, 19rem);
+            grid-template-rows: auto 1fr;
+            gap: 1.25rem clamp(1rem, 2.5vw, 2rem);
+        }
+
+        .career-poster {
+            grid-column: 2;
+            grid-row: 1 / 3;
+            align-self: start;
+        }
+
+        @media (max-width: 767px) {
+            .career-poster {
+                grid-row: 1;
+                align-self: center;
+            }
+
+            .career-with-poster .career-details {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+@endpush
+
 @section('content')
     @php
         $isEn = app()->getLocale() === 'en';
@@ -200,12 +228,16 @@
                     <article x-show="matches(@js($job->department), @js($job->title . ' ' . $jobTitle . ' ' . $jobDepartment), @js($jobSummary))"
                              x-transition
                              class="rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden">
-                        @if($job->attachment_path)
-                            @include('frontend.sections.career-attachment')
-                        @endif
+                        <div @class([
+                            'wrap-anywhere',
+                            'career-with-poster p-4 sm:p-6 lg:p-7' => $job->attachment_path,
+                            'space-y-5 p-6 sm:p-7' => ! $job->attachment_path,
+                        ])>
+                            @if($job->attachment_path)
+                                @include('frontend.sections.career-attachment')
+                            @endif
 
-                        <div class="p-6 sm:p-7 space-y-5">
-                            <div class="space-y-2.5">
+                            <div class="min-w-0 self-center space-y-2.5">
                                 <h3 class="text-xl sm:text-2xl font-extrabold text-[#0B1526]">
                                     {{ $jobTitle }}
                                 </h3>
@@ -243,29 +275,31 @@
                                 </div>
                             </div>
 
-                            @if($job->application_documents)
-                                @include('frontend.sections.career-documents', ['documents' => $job->application_documents])
-                            @endif
-
-                            @if($job->summary)
-                                <p class="max-w-3xl text-sm text-slate-600 leading-relaxed" style="white-space: pre-line">{{ $jobSummary }}</p>
-                            @endif
-
-                            <div class="flex flex-wrap items-center gap-2.5">
-                                @if($job->requirements)
-                                    <button type="button"
-                                            @click="expandedId = expandedId === {{ $job->id }} ? null : {{ $job->id }}"
-                                            :aria-expanded="expandedId === {{ $job->id }}"
-                                            aria-controls="qualifications-{{ $job->id }}"
-                                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B1526] text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap">
-                                        <span x-text="expandedId === {{ $job->id }} ? '{{ $isEn ? 'Hide Details' : 'Tutup Detail' }}' : '{{ $isEn ? 'View Details' : 'Lihat Detail' }}'"></span>
-                                    </button>
+                            <div class="career-details min-w-0 space-y-5">
+                                @if($job->application_documents)
+                                    @include('frontend.sections.career-documents', ['documents' => $job->application_documents])
                                 @endif
-                                <button type="button"
-                                        @click="choosePosition({{ $job->id }})"
-                                        class="ab-touchable px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer whitespace-nowrap">
-                                    {{ $isEn ? 'Apply Now →' : 'Lamar Posisi Ini →' }}
-                                </button>
+
+                                @if($job->summary)
+                                    <p class="max-w-3xl text-sm text-slate-600 leading-relaxed" style="white-space: pre-line">{{ $jobSummary }}</p>
+                                @endif
+
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    @if($job->requirements)
+                                        <button type="button"
+                                                @click="expandedId = expandedId === {{ $job->id }} ? null : {{ $job->id }}"
+                                                :aria-expanded="expandedId === {{ $job->id }}"
+                                                aria-controls="qualifications-{{ $job->id }}"
+                                                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B1526] text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap">
+                                            <span x-text="expandedId === {{ $job->id }} ? '{{ $isEn ? 'Hide Details' : 'Tutup Detail' }}' : '{{ $isEn ? 'View Details' : 'Lihat Detail' }}'"></span>
+                                        </button>
+                                    @endif
+                                    <button type="button"
+                                            @click="choosePosition({{ $job->id }})"
+                                            class="ab-touchable px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer whitespace-nowrap">
+                                        {{ $isEn ? 'Apply Now →' : 'Lamar Posisi Ini →' }}
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
