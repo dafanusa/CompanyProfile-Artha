@@ -1,13 +1,18 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker&url';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
 export async function showPdf(viewer) {
+    const status = viewer.querySelector('[role="status"]');
+    if (!status) return;
     const pdf = await getDocument({ url: viewer.dataset.careerPdf }).promise;
     const firstPage = await pdf.getPage(1);
+    if (!viewer.contains(status)) {
+        await pdf.destroy();
+        return;
+    }
     const size = firstPage.getViewport({ scale: 1 });
-    const status = viewer.querySelector('[role="status"]');
     const tasks = new Map();
 
     async function paint(slot) {

@@ -332,24 +332,53 @@ function initKpiCounters() {
     kpiNumbers.forEach((el) => observer.observe(el));
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    const previews = document.querySelectorAll('[data-career-pdf]');
-    if (previews.length) {
-        const observer = new IntersectionObserver(entries => {
-            for (const { target, isIntersecting } of entries) {
-                if (!isIntersecting) continue;
-                observer.unobserve(target);
-                import('./career-pdf')
-                    .then(({ showPdf }) => showPdf(target))
-                    .catch(() => {
-                        const status = target.querySelector('[role="status"]');
-                        status.textContent = status.dataset.error;
-                    });
-            }
-        }, { rootMargin: '400px' });
-        previews.forEach(preview => observer.observe(preview));
+function fallbackCareerPdf(viewer) {
+    const status = viewer.querySelector('[role="status"]');
+    if (!status) return;
+    if (!navigator.pdfViewerEnabled) {
+        status.textContent = status.dataset.error;
+        return;
     }
 
+    const frame = document.createElement('iframe');
+    frame.title = viewer.getAttribute('aria-label');
+    frame.src = viewer.dataset.careerPdf + '#view=FitH';
+    frame.style.cssText = 'display:block;width:100%;height:65vh;border:0';
+    viewer.replaceChildren(frame);
+}
+
+async function loadCareerPdf(viewer) {
+    const timer = setTimeout(() => fallbackCareerPdf(viewer), 45000);
+    try {
+        const { showPdf } = await import('./career-pdf');
+        await showPdf(viewer);
+    } catch {
+        fallbackCareerPdf(viewer);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function initCareerPdfs() {
+    const previews = document.querySelectorAll('[data-career-pdf]');
+    if (!previews.length) return;
+    if (!('IntersectionObserver' in window)) {
+        previews.forEach(fallbackCareerPdf);
+        return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            loadCareerPdf(target);
+        }
+    }, { rootMargin: '400px' });
+    previews.forEach(preview => observer.observe(preview));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initCareerPdfs();
     initNavigationTransitions();
     initScrollMeter();
     initHeroAndScrollReveal();
