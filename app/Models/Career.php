@@ -36,6 +36,11 @@ class Career extends Model
         ];
     }
 
+    public function isFileOnly(): bool
+    {
+        return $this->title === '' && filled($this->attachment_path);
+    }
+
     public function hasPdfAttachment(): bool
     {
         return str_ends_with($this->attachment_path ?? '', '.pdf');

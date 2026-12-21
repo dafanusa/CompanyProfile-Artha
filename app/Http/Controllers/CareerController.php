@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -22,8 +23,12 @@ class CareerController extends Controller
         $settings = WebsiteSetting::getAllKeyed();
         $activeDepartment = trim((string) $request->query('departemen', ''));
 
-        $allCareers = Career::active()->ordered()->get();
+        [$announcements, $allCareers] = Career::active()->ordered()->get()
+            ->partition(fn (Career $career) => $career->isFileOnly());
         $departments = $allCareers->pluck('department')->filter()->unique()->values();
+        if (! $departments->containsStrict($activeDepartment)) {
+            $activeDepartment = '';
+        }
 
         $careers = $activeDepartment !== ''
             ? $allCareers->where('department', $activeDepartment)->values()
@@ -33,6 +38,7 @@ class CareerController extends Controller
             'settings',
             'careers',
             'allCareers',
+            'announcements',
             'departments',
             'activeDepartment'
         ));
@@ -59,7 +65,7 @@ class CareerController extends Controller
     public function apply(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'career_id' => ['nullable', 'integer', 'exists:careers,id'],
+            'career_id' => ['nullable', 'integer', Rule::exists('careers', 'id')->whereNot('title', '')],
             'position_title' => ['required_without:career_id', 'nullable', 'string', 'max:150'],
             'full_name' => ['required', 'string', 'max:150'],
             'phone' => ['required', 'string', 'min:6', 'max:40', 'regex:/^[0-9+\-\s().]+$/'],

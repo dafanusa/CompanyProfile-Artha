@@ -117,4 +117,62 @@ class CareerAttachmentTest extends TestCase
         $this->get(route('careers.index'))->assertDontSee($url);
         $this->actingAs($admin)->get($url)->assertOk();
     }
+
+    public function test_admin_can_publish_a_standalone_pdf_without_any_job_details(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]));
+        $this->get(route('admin.careers.create'))->assertSeeText('Hanya poster/PDF');
+        $this->post(route('admin.careers.store'), [
+            'file_only' => '1',
+            'attachment' => UploadedFile::fake()->create('We Are Hiring.pdf', 51200, 'application/pdf'),
+        ])->assertSessionHasNoErrors()->assertRedirect(route('admin.careers.create'));
+
+        $announcement = Career::sole();
+        $this->assertTrue($announcement->isFileOnly());
+        $this->assertTrue($announcement->is_active);
+        $this->assertSame('', $announcement->department);
+        $this->get(route('admin.careers.edit', $announcement))->assertForbidden();
+
+        auth()->logout();
+        $this->withSession(['locale' => 'id'])->get(route('careers.index'))->assertOk()
+            ->assertSee('data-career-pdf="'.route('careers.attachment', $announcement).'"', false)
+            ->assertDontSeeText('Semua Divisi')
+            ->assertDontSeeText('Saat ini belum ada posisi spesifik')
+            ->assertDontSeeText('Lamar Posisi Ini')
+            ->assertDontSee('name="career_id"', false)
+            ->assertSee('name="position_title"', false);
+        $this->post(route('careers.apply'), ['career_id' => $announcement->id])->assertSessionHasErrors('career_id');
+    }
+
+    public function test_file_only_posts_require_an_attachment_and_can_be_replaced_or_hidden(): void
+    {
+        $store = route('admin.careers.store');
+        $this->post($store, ['file_only' => '1'])->assertSessionHasErrors('attachment')
+            ->assertSessionDoesntHaveErrors(['title', 'department', 'location', 'employment_type']);
+        $this->post($store, ['file_only' => '0', 'attachment' => UploadedFile::fake()->image('poster.png')])
+            ->assertSessionHasErrors(['title', 'department', 'location', 'employment_type']);
+        $this->assertDatabaseCount('careers', 0);
+
+        $this->post($store, ['attachment' => UploadedFile::fake()->image('poster.jpg')])->assertSessionHasNoErrors();
+        $announcement = Career::sole();
+        $poster = $announcement->attachment_path;
+        $url = route('careers.attachment', $announcement);
+        $edit = route('admin.careers.update', $announcement);
+        $this->get(route('admin.careers.index'))->assertOk()->assertSeeText('Poster lowongan #'.$announcement->id);
+        $this->get(route('admin.careers.edit', $announcement))->assertOk()->assertDontSee('name="remove_attachment"', false);
+        $this->put($edit, ['remove_attachment' => '1'])->assertSessionHasErrors('remove_attachment');
+        Storage::disk('local')->assertExists($poster);
+
+        $this->post($store, self::POSITION)->assertSessionHasNoErrors();
+        $this->get(route('careers.index'))->assertOk()
+            ->assertSeeInOrder(['<img src="'.$url.'"', '<h3', 'Teknisi'], false)
+            ->assertDontSee('<option value="'.$announcement->id.'">', false);
+        $this->put($edit, [
+            'attachment' => UploadedFile::fake()->create('notice.pdf', 1, 'application/pdf'),
+            'is_active' => '0',
+        ])->assertSessionHasNoErrors();
+        $this->assertTrue($announcement->refresh()->hasPdfAttachment());
+        Storage::disk('local')->assertMissing($poster);
+        $this->get(route('careers.index'))->assertDontSee($url);
+    }
 }

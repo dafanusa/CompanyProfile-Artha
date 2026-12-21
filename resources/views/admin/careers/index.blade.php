@@ -15,7 +15,7 @@
     <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-x-auto">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-sm font-extrabold text-[#0B1526]">Daftar Lowongan Kerja</h2>
-            <span class="text-xs font-bold text-slate-500">{{ $careers->total() }} posisi</span>
+            <span class="text-xs font-bold text-slate-500">{{ $careers->total() }} lowongan</span>
         </div>
         <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
@@ -30,8 +30,16 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse($careers as $career)
+                    @php($displayTitle = $career->isFileOnly() ? ($career->hasPdfAttachment() ? 'PDF' : 'Poster').' lowongan #'.$career->id : $career->title)
                     <tr>
                         <td class="px-5 py-3.5 font-bold">{{ $career->sort_order }}</td>
+                        @if($career->isFileOnly())
+                            <td colspan="3" class="px-5 py-3.5">
+                                <a href="{{ route('careers.attachment', $career) }}" target="_blank" rel="noopener"
+                                   class="font-bold text-emerald-700 hover:underline">{{ $displayTitle }} ↗</a>
+                                <div class="text-xs text-slate-500">{{ $career->created_at?->format('d/m/Y H:i') }}</div>
+                            </td>
+                        @else
                         <td class="px-5 py-3.5">
                             <div class="font-bold text-slate-900">{{ $career->title }}</div>
                             <div class="text-xs text-slate-500">{{ $career->location }}</div>
@@ -41,6 +49,7 @@
                             <div class="text-slate-500">{{ $career->employment_type }}</div>
                         </td>
                         <td class="px-5 py-3.5 text-xs font-bold text-emerald-700">{{ $career->applications_count }} pelamar</td>
+                        @endif
                         <td class="px-5 py-3.5">
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $career->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
                                 {{ $career->is_active ? 'Aktif' : 'Ditutup' }}
@@ -48,7 +57,7 @@
                         </td>
                         <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                             <a href="{{ route('admin.careers.edit', $career) }}" class="text-xs font-bold text-emerald-600 hover:underline">Edit</a>
-                            <form action="{{ route('admin.careers.destroy', $career) }}" method="POST" class="inline" data-confirm="Hapus lowongan {{ $career->title }}?" data-confirm-title="Hapus Lowongan Karir">
+                            <form action="{{ route('admin.careers.destroy', $career) }}" method="POST" class="inline" data-confirm="Hapus {{ $displayTitle }}?" data-confirm-title="Hapus Lowongan Karir">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">Hapus</button>
                             </form>

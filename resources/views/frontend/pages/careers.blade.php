@@ -153,14 +153,24 @@
                     </p>
                 </div>
 
+                @if($allCareers->isNotEmpty())
                 <div class="w-full lg:w-80 shrink-0">
                     <input type="text"
                            x-model="searchQuery"
                            placeholder="{{ $isEn ? 'Search position or skill...' : 'Cari posisi atau keahlian...' }}"
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-[#0B1526] focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
+                @endif
             </div>
 
+            @foreach($announcements as $announcement)
+                <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                     x-show="activeDept === 'ALL' && !searchQuery.trim()">
+                    @include('frontend.sections.career-attachment', ['job' => $announcement])
+                </div>
+            @endforeach
+
+            @if($allCareers->isNotEmpty())
             <!-- Department Filter Pills -->
             <div class="flex flex-wrap gap-2 mb-8">
                 <button type="button"
@@ -181,7 +191,7 @@
 
             <!-- Job Cards List -->
             <div class="space-y-4">
-                @forelse($allCareers as $job)
+                @foreach($allCareers as $job)
                     @php
                         $jobTitle = ab_tr($job->title);
                         $jobDepartment = ab_tr($job->department);
@@ -273,12 +283,13 @@
                             </div>
                         @endif
                     </article>
-                @empty
-                    <div class="rounded-2xl bg-white border border-slate-200 p-10 text-center text-slate-500">
-                        {{ $isEn ? 'No open positions are listed at the moment. You may still submit a general application below.' : 'Saat ini belum ada posisi spesifik yang dibuka. Anda tetap dapat mengirim lamaran umum melalui formulir di bawah.' }}
-                    </div>
-                @endforelse
+                @endforeach
             </div>
+            @elseif($announcements->isEmpty())
+                <div class="rounded-2xl bg-white border border-slate-200 p-10 text-center text-slate-500">
+                    {{ $isEn ? 'No open positions are listed at the moment. You may still submit a general application below.' : 'Saat ini belum ada posisi spesifik yang dibuka. Anda tetap dapat mengirim lamaran umum melalui formulir di bawah.' }}
+                </div>
+            @endif
         </div>
         </section>
 
@@ -344,10 +355,10 @@
                         </div>
                     @endif
 
-                    @if($errors->hasAny(['full_name', 'phone', 'email', 'experience_summary', 'cv', 'career_id']))
+                    @if($errors->hasAny(['full_name', 'phone', 'email', 'experience_summary', 'cv', 'career_id', 'position_title']))
                         <div class="mt-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm space-y-1">
                             <ul class="list-disc list-inside space-y-0.5">
-                                @foreach(collect($errors->getMessages())->only(['full_name', 'phone', 'email', 'experience_summary', 'cv', 'career_id'])->flatten() as $err)
+                                @foreach(collect($errors->getMessages())->only(['full_name', 'phone', 'email', 'experience_summary', 'cv', 'career_id', 'position_title'])->flatten() as $err)
                                     <li>{{ $err }}</li>
                                 @endforeach
                             </ul>
@@ -360,6 +371,7 @@
                             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                                 {{ $isEn ? 'Position Applied For' : 'Posisi yang Dilamar' }} *
                             </label>
+                            @if($allCareers->isNotEmpty())
                             <select name="career_id" x-model="selectedCareerId"
                                     class="w-full px-4 py-3 rounded-xl bg-[#F8FAFC] border border-slate-300 text-sm text-[#0B1526] focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <option value="">{{ $isEn ? '-- General Application / Open Talent --' : '-- Lamaran Umum / Talenta Terbuka --' }}</option>
@@ -367,6 +379,13 @@
                                     <option value="{{ $opt->id }}">{{ ab_tr($opt->title) }} — {{ ab_tr($opt->location) }}</option>
                                 @endforeach
                             </select>
+                            @endif
+                            <input type="text" name="position_title" x-show="!selectedCareerId" x-cloak
+                                   :disabled="!!selectedCareerId" :required="!selectedCareerId" maxlength="150"
+                                   value="{{ old('position_title') }}"
+                                   aria-label="{{ $isEn ? 'Position name' : 'Nama posisi' }}"
+                                   placeholder="{{ $isEn ? 'Enter the position you are applying for' : 'Ketik posisi yang ingin dilamar' }}"
+                                   class="mt-2 w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm text-slate-800">
                         </div>
 
                         @foreach($allCareers as $position)

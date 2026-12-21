@@ -4,6 +4,7 @@
     $label = $isPdf
         ? ($isEn ? 'Job announcement (PDF)' : 'Pengumuman lowongan (PDF)')
         : ($isEn ? 'Job poster' : 'Poster lowongan');
+    $description = $job->isFileOnly() ? $label : $label.' — '.$jobTitle;
 @endphp
 
 <div class="border-b border-slate-200 bg-slate-50 p-3 sm:p-5">
@@ -14,7 +15,7 @@
         </a>
     </div>
     @if($isPdf)
-        <div data-career-pdf="{{ $attachmentUrl }}" role="region" aria-label="{{ $label }} — {{ $jobTitle }}" tabindex="0"
+        <div data-career-pdf="{{ $attachmentUrl }}" role="region" aria-label="{{ $description }}" tabindex="0"
              class="overflow-auto rounded-xl border border-slate-200 bg-slate-200 p-2 sm:p-4 max-h-[70vh] focus-visible:outline-emerald-600">
             <p role="status" class="py-6 text-center text-sm text-slate-700"
                data-error="{{ $isEn ? 'Preview unavailable. Open the PDF in a new tab.' : 'Pratinjau tidak tersedia. Buka PDF di tab baru.' }}">
@@ -23,7 +24,7 @@
         </div>
     @else
         <a href="{{ $attachmentUrl }}" target="_blank" rel="noopener" class="block">
-            <img src="{{ $attachmentUrl }}" alt="{{ $label }} — {{ $jobTitle }}" loading="lazy" decoding="async"
+            <img src="{{ $attachmentUrl }}" alt="{{ $description }}" loading="lazy" decoding="async"
                  class="block mx-auto max-w-full h-auto max-h-[85vh] rounded-lg shadow-sm">
         </a>
     @endif

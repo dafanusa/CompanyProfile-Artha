@@ -94,29 +94,49 @@ class CareerController extends Controller
 
     private function saveCareer(Request $request, Career $career): void
     {
-        $data = $request->validate([
+        $fileOnly = $career->exists ? $career->isFileOnly() : $request->boolean(
+            'file_only', $request->hasFile('attachment') && ! $request->filled('title')
+        );
+
+        $positionRules = [
             'title' => ['required', 'string', 'max:180'],
             'department' => ['required', 'string', 'max:120'],
             'employment_type' => ['required', 'string', 'max:80'],
             'location' => ['required', 'string', 'max:150'],
             'experience_level' => ['nullable', 'string', 'max:100'],
             'application_documents_text' => ['nullable', 'string'],
-            'attachment' => ['bail', 'nullable', 'file', 'max:'.(Career::MAX_ATTACHMENT_MB * 1024), 'mimetypes:image/jpeg,image/png,image/webp,application/pdf'],
-            'remove_attachment' => ['nullable', 'boolean'],
             'summary' => ['nullable', 'string', 'max:1000'],
             'requirements_text' => ['nullable', 'string'],
             'closing_date' => ['nullable', 'date'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+        ];
+
+        $data = $request->validate([
+            ...($fileOnly ? [] : $positionRules),
+            'attachment' => [
+                'bail', $fileOnly && ! $career->attachment_path ? 'required' : 'nullable',
+                'file', 'max:'.(Career::MAX_ATTACHMENT_MB * 1024),
+                'mimetypes:image/jpeg,image/png,image/webp,application/pdf',
+            ],
+            'remove_attachment' => [$fileOnly ? 'prohibited' : 'nullable', 'boolean'],
         ], [
+            'attachment.required' => 'Pilih poster atau PDF lowongan terlebih dahulu.',
+            'remove_attachment.prohibited' => 'Pilih file pengganti atau hapus pengumuman dari daftar Karir.',
             'attachment.mimetypes' => 'Gunakan poster JPG, PNG, WebP atau dokumen PDF.',
             'attachment.max' => 'Ukuran poster atau PDF maksimal '.Career::MAX_ATTACHMENT_MB.' MB.',
             'attachment.uploaded' => 'Lampiran gagal diunggah. Periksa ukuran file dan coba lagi.',
         ]);
 
-        $data['slug'] = $this->generateUniqueSlug(Career::class, $data['title'], $career->id);
-        $data['application_documents'] = $this->parseLines($data['application_documents_text'] ?? null);
-        $data['requirements'] = $this->parseLines($data['requirements_text'] ?? null);
-        $data['is_active'] = $request->boolean('is_active');
+        if ($fileOnly) {
+            // These columns are NOT NULL. An empty title distinguishes a standalone announcement.
+            $data['title'] = $data['department'] = $data['employment_type'] = $data['location'] = '';
+            $data['slug'] = $career->slug ?? 'karir-'.Str::uuid();
+        } else {
+            $data['slug'] = $this->generateUniqueSlug(Career::class, $data['title'], $career->id);
+            $data['application_documents'] = $this->parseLines($data['application_documents_text'] ?? null);
+            $data['requirements'] = $this->parseLines($data['requirements_text'] ?? null);
+        }
+        $data['is_active'] = $request->boolean('is_active', $fileOnly && ($career->is_active ?? true));
         unset($data['application_documents_text'], $data['requirements_text'], $data['attachment'], $data['remove_attachment']);
 
         $previous = $career->attachment_path;
