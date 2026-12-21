@@ -18,7 +18,8 @@ class User extends Authenticatable
     public const ROLE_ADMIN = 'admin';
 
     /**
-     * Modules accessible to the restricted `admin` role.
+     * Modules with general access for the restricted `admin` role.
+     * Careers only allows creation through its routes, not translation management.
      *
      * @var list<string>
      */

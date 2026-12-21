@@ -10,8 +10,10 @@ use App\Services\GoogleDriveUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CareerController extends Controller
 {
@@ -34,6 +36,24 @@ class CareerController extends Controller
             'departments',
             'activeDepartment'
         ));
+    }
+
+    public function attachment(Request $request, Career $career): BinaryFileResponse
+    {
+        $user = $request->user();
+        abort_unless($career->is_active || ($user?->is_active && $user->isSuperAdmin()), 404);
+
+        $disk = Storage::disk('local');
+        abort_unless($career->attachment_path && $disk->exists($career->attachment_path), 404);
+
+        $pdf = $career->hasPdfAttachment();
+
+        return response()->file($disk->path($career->attachment_path), [
+            'Content-Type' => $pdf ? 'application/pdf' : 'image/webp',
+            'Content-Disposition' => 'inline; filename="'.$career->slug.($pdf ? '.pdf' : '.webp').'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ])->setPrivate();
     }
 
     public function apply(Request $request): RedirectResponse

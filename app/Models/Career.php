@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Career extends Model
 {
+    public const MAX_ATTACHMENT_MB = 50;
+
     protected $fillable = [
         'title',
         'slug',
@@ -16,6 +18,7 @@ class Career extends Model
         'location',
         'experience_level',
         'application_documents',
+        'attachment_path',
         'summary',
         'requirements',
         'closing_date',
@@ -31,6 +34,11 @@ class Career extends Model
             'closing_date' => 'date',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function hasPdfAttachment(): bool
+    {
+        return str_ends_with($this->attachment_path ?? '', '.pdf');
     }
 
     public function applications(): HasMany

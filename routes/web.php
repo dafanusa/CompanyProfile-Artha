@@ -52,6 +52,7 @@ Route::get('/peralatan', [EquipmentController::class, 'index'])->name('equipment
 Route::get('/layanan', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/layanan/{service}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/karir', [CareerController::class, 'index'])->name('careers.index');
+Route::get('/karir/{career}/lampiran', [CareerController::class, 'attachment'])->name('careers.attachment');
 Route::post('/karir/lamaran', [CareerController::class, 'apply'])
     ->middleware('throttle:10,1')
     ->name('careers.apply');
@@ -137,6 +138,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('equipments', AdminEquipmentController::class)->except(['show']);
         Route::resource('articles', AdminArticleController::class)->except(['show']);
         Route::resource('inquiries', AdminContactInquiryController::class)->only(['index', 'show', 'update', 'destroy']);
+        Route::resource('careers', AdminCareerController::class)->only(['create', 'store']);
 
         Route::get('account', [AdminProfileController::class, 'edit'])->name('account.edit');
         Route::put('account', [AdminProfileController::class, 'updateProfile'])->name('account.update');
@@ -174,7 +176,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::resource('users', AdminUserController::class)->except(['show']);
 
-            Route::resource('careers', AdminCareerController::class)->except(['show']);
+            Route::resource('careers', AdminCareerController::class)->only(['index', 'edit', 'update', 'destroy']);
             Route::patch('careers/applications/{application}', [AdminCareerController::class, 'updateApplicationStatus'])
                 ->name('careers.applications.update');
             Route::delete('careers/applications/{application}', [AdminCareerController::class, 'destroyApplication'])

@@ -333,6 +333,23 @@ function initKpiCounters() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const previews = document.querySelectorAll('[data-career-pdf]');
+    if (previews.length) {
+        const observer = new IntersectionObserver(entries => {
+            for (const { target, isIntersecting } of entries) {
+                if (!isIntersecting) continue;
+                observer.unobserve(target);
+                import('./career-pdf')
+                    .then(({ showPdf }) => showPdf(target))
+                    .catch(() => {
+                        const status = target.querySelector('[role="status"]');
+                        status.textContent = status.dataset.error;
+                    });
+            }
+        }, { rootMargin: '400px' });
+        previews.forEach(preview => observer.observe(preview));
+    }
+
     initNavigationTransitions();
     initScrollMeter();
     initHeroAndScrollReveal();

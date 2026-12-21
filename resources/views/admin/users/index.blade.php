@@ -6,7 +6,7 @@
 @section('content')
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <p class="text-sm text-slate-600">Atur akun <strong>Super Admin</strong> (akses penuh semua menu) dan <strong>Admin</strong> (hanya Layanan, Alat Berat, Kotak Masuk Penawaran, Artikel, dan Aktivitas Proyek).</p>
+            <p class="text-sm text-slate-600">Atur akun dan hak akses <strong>Super Admin</strong> dan <strong>Admin</strong>.</p>
         </div>
         <a href="{{ route('admin.users.create') }}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shrink-0 self-start sm:self-auto">
             + Tambah Akun Admin
@@ -27,10 +27,10 @@
         <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-xs">
             <div class="flex items-center justify-between">
                 <span class="px-2.5 py-1 rounded-lg bg-sky-100 border border-sky-200 text-sky-800 text-xs font-extrabold uppercase tracking-wider">Admin</span>
-                <span class="text-xs text-slate-500 font-semibold">5 Menu Operasional</span>
+                <span class="text-xs text-slate-500 font-semibold">6 Menu Operasional</span>
             </div>
             <p class="mt-2.5 text-xs text-slate-600 leading-relaxed">
-                Hanya dapat mengakses menu <strong>Layanan Spesialis</strong>, <strong>Alat Berat &amp; Workshop</strong>, <strong>Kotak Masuk Penawaran</strong>, <strong>Artikel &amp; Insights</strong>, dan <strong>Aktivitas Proyek</strong> (+ akun pribadinya).
+                Dapat mengakses <strong>Layanan Spesialis</strong>, <strong>Alat Berat &amp; Workshop</strong>, <strong>Kotak Masuk Penawaran</strong>, <strong>Artikel &amp; Insights</strong>, <strong>Aktivitas Proyek</strong>, dan akun pribadi. Di menu <strong>Karir</strong>, Admin hanya dapat menambah lowongan.
             </p>
         </div>
     </div>

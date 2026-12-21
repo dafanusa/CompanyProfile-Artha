@@ -190,8 +190,16 @@
                     <article x-show="matches(@js($job->department), @js($job->title . ' ' . $jobTitle . ' ' . $jobDepartment), @js($jobSummary))"
                              x-transition
                              class="rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-xs hover:shadow-lg transition-all duration-200 overflow-hidden">
-                        <div class="p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                            <div class="space-y-2.5 min-w-0 max-w-3xl">
+                        @if($job->attachment_path)
+                            @include('frontend.sections.career-attachment')
+                        @endif
+
+                        <div class="p-6 sm:p-7 space-y-5">
+                            <div class="space-y-2.5">
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-[#0B1526]">
+                                    {{ $jobTitle }}
+                                </h3>
+
                                 <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                                     <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 uppercase tracking-wider">
                                         {{ $jobDepartment }}
@@ -205,18 +213,6 @@
                                         </span>
                                     @endif
                                 </div>
-
-                                <h3 class="text-xl sm:text-2xl font-extrabold text-[#0B1526]">
-                                    {{ $jobTitle }}
-                                </h3>
-
-                                @if($job->application_documents)
-                                    @include('frontend.sections.career-documents', ['documents' => $job->application_documents])
-                                @endif
-
-                                @if($job->summary)
-                                    <p class="text-sm text-slate-600 leading-relaxed" style="white-space: pre-line">{{ $jobSummary }}</p>
-                                @endif
 
                                 <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-semibold text-slate-500 pt-1">
                                     <span class="inline-flex items-center gap-1.5">
@@ -237,7 +233,15 @@
                                 </div>
                             </div>
 
-                            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+                            @if($job->application_documents)
+                                @include('frontend.sections.career-documents', ['documents' => $job->application_documents])
+                            @endif
+
+                            @if($job->summary)
+                                <p class="max-w-3xl text-sm text-slate-600 leading-relaxed" style="white-space: pre-line">{{ $jobSummary }}</p>
+                            @endif
+
+                            <div class="flex flex-wrap items-center gap-2.5">
                                 @if($job->requirements)
                                     <button type="button"
                                             @click="expandedId = expandedId === {{ $job->id }} ? null : {{ $job->id }}"

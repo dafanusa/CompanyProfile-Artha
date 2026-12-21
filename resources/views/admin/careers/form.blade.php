@@ -5,10 +5,14 @@
 
 @section('content')
     <div class="max-w-3xl rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
-        <form action="{{ $career->exists ? route('admin.careers.update', $career) : route('admin.careers.store') }}" method="POST" class="space-y-5">
+        <form action="{{ $career->exists ? route('admin.careers.update', $career) : route('admin.careers.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
             @if($career->exists)
                 @method('PUT')
+            @endif
+
+            @if(auth()->user()->isRestrictedAdmin())
+                <p class="text-sm text-slate-600">Periksa kembali data sebelum menyimpan. Hanya Super Admin yang dapat mengedit atau menghapus lowongan.</p>
             @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -63,6 +67,36 @@
                 </div>
             </div>
 
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3" x-data="{ remove: @js((bool) old('remove_attachment', false)) }">
+                <div>
+                    <label for="attachment" class="block text-xs font-bold uppercase text-slate-700">Poster atau PDF Lowongan (Opsional)</label>
+                    <p id="attachment-help" class="mt-1 text-xs text-slate-600">
+                        Pilih satu file JPG, PNG, WebP, atau PDF tanpa kata sandi, maksimal {{ $career::MAX_ATTACHMENT_MB }} MB. File akan tampil langsung di halaman Karir.
+                    </p>
+                </div>
+                @if($career->attachment_path)
+                    <div class="flex flex-wrap items-center gap-4">
+                        <a href="{{ route('careers.attachment', $career) }}" target="_blank" rel="noopener"
+                           class="flex items-center gap-3 text-sm font-bold text-emerald-700 hover:underline">
+                            @unless($career->hasPdfAttachment())
+                                <img src="{{ route('careers.attachment', $career) }}" alt="" class="h-20 w-16 object-contain rounded bg-white">
+                            @endunless
+                            {{ $career->hasPdfAttachment() ? 'Lihat PDF saat ini' : 'Lihat poster saat ini' }} ↗
+                        </a>
+                        <label class="inline-flex items-center gap-2 text-sm text-rose-700 cursor-pointer">
+                            <input type="checkbox" name="remove_attachment" value="1" x-model="remove"
+                                   @change="if (remove) $refs.attachment.value = ''">
+                            Hapus lampiran
+                        </label>
+                    </div>
+                    <p class="text-xs text-slate-600" x-show="!remove">Pilih file baru untuk mengganti lampiran saat ini.</p>
+                @endif
+                <input type="file" id="attachment" name="attachment" x-ref="attachment" :disabled="remove"
+                       accept=".jpg,.jpeg,.png,.webp,.pdf" aria-describedby="attachment-help"
+                       class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2 file:font-bold file:text-white file:cursor-pointer disabled:opacity-50">
+                @error('attachment') <p class="text-xs text-rose-600">{{ $message }}</p> @enderror
+            </div>
+
             <div>
                 <label for="application_documents_text" class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Persyaratan Berkas Lamaran (1 berkas per baris)</label>
                 <textarea id="application_documents_text" name="application_documents_text" rows="4"
@@ -91,7 +125,7 @@
                 <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">
                     {{ $career->exists ? 'Simpan Perubahan' : 'Terbitkan Lowongan' }}
                 </button>
-                <a href="{{ route('admin.careers.index') }}" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
+                <a href="{{ route(auth()->user()->isSuperAdmin() ? 'admin.careers.index' : 'admin.dashboard') }}" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
                     Batal
                 </a>
             </div>
