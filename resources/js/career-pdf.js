@@ -3,41 +3,19 @@ import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker&url';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
-function setupPagination(viewer, controls) {
-    const pages = viewer.children;
-    if (pages.length < 2) return;
-
-    const prev = controls.querySelector('[data-pdf-prev]');
-    const next = controls.querySelector('[data-pdf-next]');
-    const count = controls.querySelector('[data-pdf-count]');
-    const link = viewer.parentElement.querySelector('[data-attachment-link]');
-    let current = 0;
-
-    function goTo(index) {
-        pages[current].hidden = true;
-        current = index;
-        pages[current].hidden = false;
-        link.hash = `page=${current + 1}`;
-        count.textContent = `${current + 1}/${pages.length}`;
-        prev.disabled = current === 0;
-        next.disabled = current === pages.length - 1;
-    }
-
-    prev.addEventListener('click', () => goTo(current - 1));
-    next.addEventListener('click', () => goTo(current + 1));
-    goTo(0);
-    controls.hidden = false;
-}
+// The thumbnail and its dialog share the same PDF, including in-flight loads.
+const documents = new WeakMap();
 
 export async function showPdf(viewer) {
     const status = viewer.querySelector('[role="status"]');
     if (!status) return;
-    const pdf = await getDocument({ url: viewer.dataset.careerPdf }).promise;
-    const firstPage = await pdf.getPage(1);
-    if (!viewer.contains(status)) {
-        await pdf.destroy();
-        return;
+    const attachment = viewer.closest('[data-career-attachment]') ?? viewer;
+    if (!documents.has(attachment)) {
+        documents.set(attachment, getDocument({ url: viewer.dataset.careerPdf }).promise);
     }
+    const pdf = await documents.get(attachment);
+    const firstPage = await pdf.getPage(1);
+    if (!viewer.contains(status)) return;
     const size = firstPage.getViewport({ scale: 1 });
     const tasks = new Map();
 
@@ -79,17 +57,17 @@ export async function showPdf(viewer) {
         }
     });
 
-    const controls = viewer.parentElement.querySelector('[data-pdf-controls]');
     const pages = document.createDocumentFragment();
     for (let i = 1; i <= pdf.numPages; i++) {
         const slot = document.createElement('div');
         slot.dataset.page = i;
-        slot.className = controls ? 'w-full bg-white' : 'bg-white shadow-sm mx-auto max-w-4xl mb-3 last:mb-0';
-        slot.hidden = !!controls && i > 1;
+        slot.className = 'bg-white shadow-sm mx-auto max-w-4xl mb-3 last:mb-0';
         slot.style.aspectRatio = size.width + ' / ' + size.height;
         pages.append(slot);
         observer.observe(slot);
     }
     viewer.replaceChildren(pages);
-    if (controls) setupPagination(viewer, controls);
+    if (viewer.dataset.startPage) {
+        viewer.scrollTop = viewer.children[Number(viewer.dataset.startPage) - 1]?.offsetTop ?? 0;
+    }
 }

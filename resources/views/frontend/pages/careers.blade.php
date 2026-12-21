@@ -17,6 +17,83 @@
             align-self: start;
         }
 
+        .career-pdf-scroll {
+            width: 100%;
+            aspect-ratio: 210 / 297;
+            max-height: min(27rem, 65vh);
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: #059669 #e2e8f0;
+        }
+
+        .career-pdf-scroll [data-page] {
+            cursor: zoom-in;
+        }
+
+        .career-poster-trigger::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            cursor: zoom-in;
+        }
+
+        .career-poster-button {
+            display: flex;
+            width: 100%;
+            cursor: pointer;
+            min-height: 2.5rem;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            border: 1px solid #a7f3d0;
+            border-radius: 0.65rem;
+            background: #ecfdf5;
+            color: #047857;
+            font-size: 0.8125rem;
+            white-space: nowrap;
+            transition: background-color 150ms, border-color 150ms;
+        }
+
+        .career-poster-button:hover, .career-poster-button:focus-visible {
+            background: #d1fae5;
+            border-color: #34d399;
+        }
+
+        html:has(.career-preview[open]) {
+            overflow: hidden;
+        }
+
+        .career-preview {
+            margin: auto;
+            width: min(52rem, 100% - 1.5rem);
+            max-width: none;
+            max-height: 94dvh;
+            overflow: hidden;
+        }
+
+        .career-preview::backdrop {
+            background: rgb(11 21 38 / 82%);
+        }
+
+        .career-preview-content {
+            position: relative;
+            max-height: calc(94dvh - 3.75rem);
+            overflow: auto;
+            overscroll-behavior: contain;
+        }
+
+        .career-preview-content img {
+            width: 100%;
+            cursor: zoom-in;
+        }
+
+        .career-preview-content img.is-zoomed {
+            width: 200%;
+            max-width: none;
+            cursor: zoom-out;
+        }
+
         @media (max-width: 767px) {
             .career-poster {
                 grid-row: 1;
@@ -25,6 +102,18 @@
 
             .career-with-poster .career-details {
                 grid-column: 1 / -1;
+            }
+
+            .career-poster-button {
+                min-height: 2.125rem;
+                font-size: 0.6875rem;
+                gap: 0.25rem;
+            }
+        }
+
+        @media (max-width: 389px) {
+            .career-poster-button svg {
+                display: none;
             }
         }
     </style>

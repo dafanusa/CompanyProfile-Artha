@@ -45,7 +45,9 @@ class CareerAttachmentTest extends TestCase
         $edit = route('admin.careers.update', $job);
         $disk = Storage::disk('local');
         $disk->assertExists($poster);
-        $this->get(route('careers.index'))->assertSeeInOrder(['<img src="'.$url.'"', '<h3', 'Teknisi'], false)
+        $this->withSession(['locale' => 'id'])->get(route('careers.index'))
+            ->assertSeeInOrder(['<img src="'.$url.'"', 'aria-haspopup="dialog"', 'Lihat Poster', '<dialog', '<h3', 'Teknisi'], false)
+            ->assertDontSee('href="'.$url.'"', false)
             ->assertDontSee('data-career-pdf');
         $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
 
@@ -61,10 +63,11 @@ class CareerAttachmentTest extends TestCase
         $disk->assertMissing($poster)->assertExists($pdf);
         $this->get(route('admin.careers.edit', $job))->assertSee('Lihat PDF saat ini')->assertSeeText('maksimal 50 MB');
         $this->withSession(['locale' => 'id'])->get(route('careers.index'))->assertSeeInOrder([
-            'data-career-pdf="'.$url.'"', '<h3', 'Teknisi', 'Workshop', 'Timika',
+            'data-career-pdf="'.$url.'"', 'career-pdf-scroll', 'Lihat PDF', '<dialog', 'data-career-pdf="'.$url.'"',
+            '<h3', 'Teknisi', 'Workshop', 'Timika',
             'Persyaratan Berkas Lamaran', 'Surat lamaran kerja', 'Merawat peralatan workshop.',
             'Lihat Detail', 'Lamar Posisi Ini',
-        ], false);
+        ], false)->assertDontSee('href="'.$url.'"', false);
         $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('Content-Disposition', 'inline; filename="teknisi.pdf"');
 
