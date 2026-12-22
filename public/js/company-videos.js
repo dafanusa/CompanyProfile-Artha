@@ -37,7 +37,7 @@
                 }
                 if (!current) {
                     if (image?.complete && videos.some(playable)) {
-                        timer = setTimeout(advance, image.naturalWidth ? 4000 : 0);
+                        timer = setTimeout(advance, image.naturalWidth ? 2000 : 0);
                     }
                     return;
                 }
