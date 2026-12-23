@@ -76,6 +76,14 @@ class WebsiteSetting extends Model
                     ->all();
             });
 
+            // Apply the new contact number even when an older settings cache is present.
+            if (($resolved['contact_phone'] ?? null) === '+62 813-4278-9071') {
+                $resolved['contact_phone'] = '+62 821-4898-6990';
+            }
+            if (($resolved['contact_whatsapp_raw'] ?? null) === '6281342789071') {
+                $resolved['contact_whatsapp_raw'] = '6282148986990';
+            }
+
             return static::$memoizedAll = $resolved;
         } catch (\Throwable) {
             return [];
