@@ -139,7 +139,7 @@ class CompanyProfilePdf
             'settings' => $settings,
             'companyName' => $settings['company_name'] ?? 'PT Artha Buana Primacoal',
             'operationalRegion' => $settings['operational_region'] ?? 'Timika, Papua Tengah',
-            'contactPhone' => $settings['contact_phone'] ?? '+62 813-4278-9071',
+            'contactPhone' => $settings['contact_phone'] ?? '+62 821-4898-6990',
             'contactEmail' => $settings['contact_email'] ?? 'arthabuana.timika@gmail.com',
             'officeAddress' => $settings['office_address'] ?? 'Kuala Kencana, Kabupaten Mimika, Papua Tengah',
             'sbuBadge' => $settings['footer_sbu_badge'] ?? 'SBU Terdaftar LPJK',

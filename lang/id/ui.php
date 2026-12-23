@@ -197,7 +197,7 @@ return [
         'company_name' => 'Nama Instansi / Perusahaan',
         'company_name_placeholder' => 'Contoh: PT Kuala Perkasa',
         'phone' => 'Nomor HP / WhatsApp',
-        'phone_placeholder' => 'Contoh: 081342789071',
+        'phone_placeholder' => 'Contoh: 082148986990',
         'email' => 'Alamat Email',
         'service' => 'Jenis Pelayanan Konstruksi',
         'select_service' => '-- Pilih Layanan Spesialis --',

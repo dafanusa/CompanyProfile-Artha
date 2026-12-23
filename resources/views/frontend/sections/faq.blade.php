@@ -1,7 +1,7 @@
 @php
     $faqHelpTitle = ab_tr($settings['faq_help_title'] ?? 'Ada Pertanyaan Khusus?');
     $faqHelpDesc = ab_tr($settings['faq_help_description'] ?? 'Konsultasikan kebutuhan tender, jadwal mobilisasi, atau spesifikasi teknis langsung dengan tim operasional kami.');
-    $waRaw = $settings['contact_whatsapp_raw'] ?? '6281342789071';
+    $waRaw = $settings['contact_whatsapp_raw'] ?? '6282148986990';
 @endphp
 
 <!-- 12. SECTION FAQ (Tanya Jawab Umum) -->

@@ -1,6 +1,6 @@
 @php
-    $phone = $settings['contact_phone'] ?? '+62 813-4278-9071';
-    $waRaw = $settings['contact_whatsapp_raw'] ?? '6281342789071';
+    $phone = $settings['contact_phone'] ?? '+62 821-4898-6990';
+    $waRaw = $settings['contact_whatsapp_raw'] ?? '6282148986990';
     $email = $settings['contact_email'] ?? 'arthabuana.timika@gmail.com';
     $waHref = 'https://wa.me/' . preg_replace('/[^0-9]/', '', $waRaw);
     $isEn = app()->getLocale() === 'en';

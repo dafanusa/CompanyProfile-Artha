@@ -1,5 +1,5 @@
 @php
-    $waRaw = $siteSettings['contact_whatsapp_raw'] ?? '6281342789071';
+    $waRaw = $siteSettings['contact_whatsapp_raw'] ?? '6282148986990';
     $waMessage = ab_tr($siteSettings['whatsapp_prefill_message'] ?? 'Halo PT Artha Buana Primacoal, saya ingin berkonsultasi mengenai proyek konstruksi.');
     $waUrl = 'https://wa.me/' . preg_replace('/[^0-9]/', '', $waRaw) . '?text=' . urlencode($waMessage);
 @endphp

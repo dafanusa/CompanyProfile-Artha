@@ -282,14 +282,14 @@ class WebsiteSettingSeeder extends Seeder
                 'group' => 'contact',
                 'label' => 'Hotline Telepon / WhatsApp',
                 'type' => 'text',
-                'value' => '+62 813-4278-9071',
+                'value' => '+62 821-4898-6990',
             ],
             [
                 'key' => 'contact_whatsapp_raw',
                 'group' => 'contact',
                 'label' => 'Nomor WhatsApp (Format Internasional)',
                 'type' => 'text',
-                'value' => '6281342789071',
+                'value' => '6282148986990',
             ],
             [
                 'key' => 'contact_email',

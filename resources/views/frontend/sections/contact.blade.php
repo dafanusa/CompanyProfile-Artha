@@ -1,6 +1,6 @@
 @php
-    $phone = $settings['contact_phone'] ?? '+62 813-4278-9071';
-    $waRaw = $settings['contact_whatsapp_raw'] ?? '6281342789071';
+    $phone = $settings['contact_phone'] ?? '+62 821-4898-6990';
+    $waRaw = $settings['contact_whatsapp_raw'] ?? '6282148986990';
     $email = $settings['contact_email'] ?? 'arthabuana.timika@gmail.com';
     $address = ab_tr($settings['office_address'] ?? 'Kawasan Kuala Kencana, Kabupaten Mimika, Papua Tengah');
     $mapsDirectUrl = $settings['google_maps_direct_url'] ?? 'https://maps.app.goo.gl/a4zw4h8JJwPmG2Dv6';

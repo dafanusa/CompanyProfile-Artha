@@ -197,7 +197,7 @@ return [
         'company_name' => 'Company / Organization',
         'company_name_placeholder' => 'Example: PT Kuala Perkasa',
         'phone' => 'Phone / WhatsApp Number',
-        'phone_placeholder' => 'Example: 081342789071',
+        'phone_placeholder' => 'Example: 082148986990',
         'email' => 'Email Address',
         'service' => 'Construction Service Type',
         'select_service' => '-- Select Specialist Service --',

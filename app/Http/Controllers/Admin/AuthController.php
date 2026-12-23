@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    private const MAX_LOGIN_ATTEMPTS = 3;
+    private const LOGIN_LOCKOUT_SECONDS = 3600;
+
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::check()) {
@@ -30,17 +34,31 @@ class AuthController extends Controller
         ]);
 
         $remember = $request->boolean('remember');
-        $matchedUser = \App\Models\User::whereRaw('LOWER(email) = ?', [strtolower(trim($credentials['username']))])->first();
+        $username = strtolower(trim($credentials['username']));
+        $key = 'admin-login:'.hash('sha256', $username.'|'.$request->ip());
 
-        if (! $matchedUser || ! Auth::attempt(['email' => $matchedUser->email, 'password' => $credentials['password']], $remember)) {
+        if (RateLimiter::tooManyAttempts($key, self::MAX_LOGIN_ATTEMPTS)) {
             return back()
                 ->withInput($request->only('username'))
-                ->withErrors(['username' => 'Username atau kata sandi tidak sesuai.']);
+                ->withErrors(['username' => 'Terlalu banyak percobaan login. Coba lagi dalam '.max(1, (int) ceil(RateLimiter::availableIn($key) / 60)).' menit.']);
+        }
+
+        $matchedUser = \App\Models\User::whereRaw('LOWER(email) = ?', [$username])->first();
+
+        if (! $matchedUser || ! Auth::attempt(['email' => $matchedUser->email, 'password' => $credentials['password']], $remember)) {
+            RateLimiter::hit($key, self::LOGIN_LOCKOUT_SECONDS);
+
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors(['username' => RateLimiter::tooManyAttempts($key, self::MAX_LOGIN_ATTEMPTS)
+                    ? 'Terlalu banyak percobaan login. Coba lagi dalam 60 menit.'
+                    : 'Username atau kata sandi tidak sesuai.']);
         }
 
         $user = Auth::user();
         if (! $user->is_active || ! in_array($user->role, [\App\Models\User::ROLE_SUPER_ADMIN, \App\Models\User::ROLE_ADMIN], true)) {
             Auth::logout();
+            RateLimiter::hit($key, self::LOGIN_LOCKOUT_SECONDS);
 
             return back()
                 ->withInput($request->only('username'))
@@ -48,6 +66,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        RateLimiter::clear($key);
 
         return redirect()->intended(route('admin.dashboard'));
     }

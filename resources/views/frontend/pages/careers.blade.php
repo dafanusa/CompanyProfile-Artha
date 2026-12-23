@@ -122,7 +122,7 @@
 @section('content')
     @php
         $isEn = app()->getLocale() === 'en';
-        $phone = $settings['contact_phone'] ?? '+62 813-4278-9071';
+        $phone = $settings['contact_phone'] ?? '+62 821-4898-6990';
         $email = $settings['contact_email'] ?? 'arthabuana.timika@gmail.com';
         $careerBg = file_exists(public_path('images/profile/profile-header-bg.jpg'))
             ? 'images/profile/profile-header-bg.jpg'

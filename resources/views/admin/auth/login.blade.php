@@ -122,6 +122,10 @@
                 </p>
             </div>
 
+            <p class="mb-5 text-xs text-slate-500">
+                Demi keamanan, login dibatasi selama 1 jam setelah 3 kali gagal.
+            </p>
+
             @if(session('error'))
                 <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2.5">
                     <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

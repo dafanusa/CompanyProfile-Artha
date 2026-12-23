@@ -3,7 +3,7 @@
     $companyTagline = $siteSettings['company_tagline'] ?? 'Primacoal';
     $companyLogo = $siteSettings['company_logo'] ?? null;
     $footerDesc = ab_tr($siteSettings['footer_description'] ?? 'Kontraktor EPC spesialis konstruksi baja, elektrikal, infrastruktur jalan & drainase, pipeline, dan facilities management.');
-    $phone = $siteSettings['contact_phone'] ?? '+62 813-4278-9071';
+    $phone = $siteSettings['contact_phone'] ?? '+62 821-4898-6990';
     $email = $siteSettings['contact_email'] ?? 'arthabuana.timika@gmail.com';
     $address = ab_tr($siteSettings['office_address'] ?? 'Kuala Kencana, Kabupaten Mimika, Papua Tengah');
     $copyright = ab_tr($siteSettings['footer_copyright'] ?? ('© ' . date('Y') . ' PT Artha Buana Primacoal.'));
