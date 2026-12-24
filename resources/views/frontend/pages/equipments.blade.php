@@ -64,41 +64,24 @@
     </div>
 
     <!-- Equipment Catalog Grid -->
-    @php
-        $equipmentGalleries = $equipments->mapWithKeys(fn ($eq) => [
-            $eq->id => [
-                'title' => ab_tr($eq->name),
-                'category' => ab_tr($eq->category),
-                'images' => $eq->images->map(fn ($image) => ['url' => asset($image->image_path), 'caption' => ab_tr($eq->name)])->values()->all(),
-            ],
-        ])->all();
-    @endphp
-    <section class="py-16 bg-white" x-data="{
-        galleries: @js($equipmentGalleries),
-        activeGallery: null,
-        activeIndex: 0,
-        openGallery(id) {
-            this.activeGallery = this.galleries[id];
-            if (!this.activeGallery || !this.activeGallery.images.length) return;
-            this.activeIndex = 0;
-            document.body.classList.add('overflow-hidden');
-        },
-        closeGallery() {
-            this.activeGallery = null;
-            document.body.classList.remove('overflow-hidden');
-        },
-        nextPhoto() { this.activeIndex = (this.activeIndex + 1) % this.activeGallery.images.length; },
-        prevPhoto() { this.activeIndex = (this.activeIndex - 1 + this.activeGallery.images.length) % this.activeGallery.images.length; }
-    }" @keydown.window.escape="if (activeGallery) closeGallery()"
-       @keydown.window.arrow-right="if (activeGallery) nextPhoto()"
-       @keydown.window.arrow-left="if (activeGallery) prevPhoto()">
+    <section class="py-16 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             @if($equipments->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                     @foreach($equipments as $eq)
-                        <article class="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                            <div class="relative h-52 bg-[#0B1526] overflow-hidden">
-                                <img src="{{ asset($eq->coverPath() ?: 'images/equipments/mobile-crane.svg') }}"
+                        @php
+                            $cover = $eq->coverPath();
+                            $photos = $eq->images->pluck('image_path')->filter()->unique()->values()->all();
+                            if ($cover) {
+                                $photos = array_values(array_filter($photos, fn ($path) => $path !== $cover));
+                                array_unshift($photos, $cover);
+                            }
+                            $photoUrls = array_map(fn ($path) => asset($path), $photos);
+                        @endphp
+                        <article x-data="{ photos: @js($photoUrls), selectedIdx: 0 }" class="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                            <div class="relative aspect-[16/10] w-full bg-[#0B1526] overflow-hidden">
+                                <img src="{{ asset($cover ?: 'images/equipments/mobile-crane.svg') }}"
+                                     :src="photos[selectedIdx] || @js(asset('images/equipments/mobile-crane.svg'))"
                                      alt="{{ ab_tr($eq->name) }}"
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -109,10 +92,27 @@
                                         {{ $eq->quantity }} {{ __('ui.labels.unit') }}
                                     </span>
                                 </div>
+                                @if(count($photos) > 0)
+                                    <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[11px] font-bold">
+                                        {{ count($photos) }} {{ __('ui.labels.photos') }}
+                                    </span>
+                                @endif
                             </div>
 
-                            <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                                 <div>
+                                    @if(count($photos) > 0)
+                                        <div class="flex items-center gap-2 overflow-x-auto pb-1 mb-4" aria-label="Foto {{ ab_tr($eq->name) }}">
+                                            @foreach($photoUrls as $photoIndex => $photoUrl)
+                                                <button type="button" @click="selectedIdx = {{ $photoIndex }}"
+                                                        :class="selectedIdx === {{ $photoIndex }} ? 'border-emerald-500 ring-2 ring-emerald-500/30 opacity-100' : 'border-slate-200 opacity-75 hover:opacity-100 hover:border-slate-300'"
+                                                        class="h-9 w-16 sm:w-[68px] rounded-full overflow-hidden shrink-0 border-2 transition-all cursor-pointer bg-slate-100"
+                                                        aria-label="Pilih foto {{ $photoIndex + 1 }}">
+                                                    <img src="{{ $photoUrl }}" alt="" class="w-full h-full object-cover">
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                     <h2 class="text-lg font-extrabold text-[#0B1526] group-hover:text-emerald-600 transition-colors">
                                         {{ ab_tr($eq->name) }}
                                     </h2>
@@ -124,11 +124,6 @@
                                     @endif
                                 </div>
 
-                                @if($eq->images->isNotEmpty())
-                                    <button type="button" @click="openGallery({{ $eq->id }})" class="mt-4 self-start text-xs font-bold text-emerald-700 hover:underline cursor-pointer">
-                                        Lihat Galeri ({{ $eq->images->count() }} Foto)
-                                    </button>
-                                @endif
                                 <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                                     <span class="inline-flex items-center gap-1.5 font-bold text-emerald-700">
                                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -171,27 +166,6 @@
                     </div>
                 </div>
             @endif
-        </div>
-        <div x-show="activeGallery" x-cloak x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4 sm:p-6">
-            <div @click.outside="closeGallery()" class="w-full max-w-4xl rounded-2xl bg-[#132036] border border-slate-700 shadow-2xl overflow-hidden text-white">
-                <div class="flex items-center justify-between gap-4 px-5 py-4">
-                    <div class="min-w-0"><span class="text-xs text-emerald-400" x-text="activeGallery?.category"></span><h3 class="font-bold truncate" x-text="activeGallery?.title"></h3></div>
-                    <button type="button" @click="closeGallery()" class="p-2 rounded-lg bg-slate-800" aria-label="Tutup galeri">✕</button>
-                </div>
-                <div class="relative bg-black aspect-[16/10] flex items-center justify-center">
-                    <template x-if="activeGallery"><img :src="activeGallery.images[activeIndex].url" :alt="activeGallery.images[activeIndex].caption" class="w-full h-full object-contain"></template>
-                    <button type="button" x-show="activeGallery?.images.length > 1" @click="prevPhoto()" class="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-emerald-600" aria-label="Foto sebelumnya">←</button>
-                    <button type="button" x-show="activeGallery?.images.length > 1" @click="nextPhoto()" class="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 hover:bg-emerald-600" aria-label="Foto berikutnya">→</button>
-                </div>
-                <div class="p-4 bg-[#0B1526]">
-                    <p class="text-right text-xs text-emerald-400" x-text="activeGallery ? `${activeIndex + 1} / ${activeGallery.images.length}` : ''"></p>
-                    <div class="flex gap-2 overflow-x-auto mt-2" x-show="activeGallery?.images.length > 1">
-                        <template x-for="(img, index) in (activeGallery?.images || [])" :key="index">
-                            <button type="button" @click="activeIndex = index" :class="activeIndex === index ? 'ring-2 ring-emerald-500' : 'opacity-60'" class="w-16 h-12 rounded-lg overflow-hidden shrink-0"><img :src="img.url" :alt="img.caption" class="w-full h-full object-cover"></button>
-                        </template>
-                    </div>
-                </div>
-            </div>
         </div>
     </section>
 

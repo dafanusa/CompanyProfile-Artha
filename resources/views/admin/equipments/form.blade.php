@@ -77,39 +77,41 @@
             @if($equipment->images->isNotEmpty())
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     @foreach($equipment->images as $index => $image)
-                        <div class="rounded-xl border {{ $equipment->image === $image->image_path ? 'border-emerald-500' : 'border-slate-200' }} overflow-hidden">
-                            <div class="relative h-40 bg-slate-900">
+                        <div class="rounded-2xl border {{ $equipment->image === $image->image_path ? 'border-emerald-400 ring-2 ring-emerald-500/20' : 'border-slate-200' }} overflow-hidden bg-[#F8FAFC] flex flex-col">
+                            <div class="relative h-40 bg-[#0B1526] overflow-hidden">
                                 <img src="{{ asset($image->image_path) }}" alt="Foto alat {{ $index + 1 }}" class="w-full h-full object-cover">
-                                <span class="absolute top-2 left-2 px-2 py-1 rounded bg-slate-900/80 text-white text-xs">Foto #{{ $index + 1 }}</span>
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0B1526]/85 text-white text-[10px] font-bold">Foto #{{ $index + 1 }}</span>
                                 @if($equipment->image === $image->image_path)
-                                    <span class="absolute top-2 right-2 px-2 py-1 rounded bg-emerald-600 text-white text-xs">Cover</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold shadow">Cover Utama</span>
                                 @endif
                             </div>
-                            <div class="p-3 space-y-3">
-                                <div class="flex flex-wrap gap-2">
+                            <div class="p-3 space-y-2.5 bg-white flex-1 flex flex-col justify-between">
+                                <div class="flex flex-wrap items-center gap-1.5">
                                     <form x-data="galleryPhoto(typeof adminPhoto === 'function' ? adminPhoto : basicAdminPhoto)" @submit="startUpload($event)" @pageshow.window="uploading = false" action="{{ route('admin.equipments.images.replace', [$equipment, $image]) }}" method="POST" enctype="multipart/form-data">
                                         @csrf @method('PATCH')
-                                        <label for="ganti-foto-alat-{{ $image->id }}" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold cursor-pointer">Ganti Foto</label>
+                                        <label for="ganti-foto-alat-{{ $image->id }}" class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0B1526] text-[#0B1526] hover:text-white text-xs font-bold cursor-pointer">Ganti Foto</label>
                                         <x-admin.photo-input id="ganti-foto-alat-{{ $image->id }}" :auto-submit="true" />
                                         <p class="text-xs text-rose-700" role="alert" x-show="error" x-text="error"></p>
                                     </form>
                                     @if($equipment->image !== $image->image_path)
                                         <form action="{{ route('admin.equipments.images.cover', [$equipment, $image]) }}" method="POST">
                                             @csrf @method('PATCH')
-                                            <button class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-bold">Jadikan Cover</button>
+                                            <button class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-bold cursor-pointer">Jadikan Cover</button>
                                         </form>
                                     @endif
                                 </div>
-                                <div class="flex items-center gap-2 border-t border-slate-100 pt-2">
+                                <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                                    <div class="flex items-center gap-1">
                                     @unless($loop->first)
-                                        <form action="{{ route('admin.equipments.images.move', [$equipment, $image]) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="direction" value="up"><button class="px-2 py-1 bg-slate-100 rounded text-xs" aria-label="Geser ke kiri">←</button></form>
+                                        <form action="{{ route('admin.equipments.images.move', [$equipment, $image]) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="direction" value="up"><button class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer" aria-label="Geser ke kiri">←</button></form>
                                     @endunless
                                     @unless($loop->last)
-                                        <form action="{{ route('admin.equipments.images.move', [$equipment, $image]) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="direction" value="down"><button class="px-2 py-1 bg-slate-100 rounded text-xs" aria-label="Geser ke kanan">→</button></form>
+                                        <form action="{{ route('admin.equipments.images.move', [$equipment, $image]) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="direction" value="down"><button class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer" aria-label="Geser ke kanan">→</button></form>
                                     @endunless
-                                    <form action="{{ route('admin.equipments.images.destroy', [$equipment, $image]) }}" method="POST" class="ml-auto" data-confirm="Hapus foto ini?" data-confirm-title="Hapus Foto Alat">
+                                    </div>
+                                    <form action="{{ route('admin.equipments.images.destroy', [$equipment, $image]) }}" method="POST" data-confirm="Hapus foto ini?" data-confirm-title="Hapus Foto Alat">
                                         @csrf @method('DELETE')
-                                        <button class="text-rose-600 text-xs font-bold">Hapus</button>
+                                        <button class="px-2.5 py-1 rounded-md text-[11px] font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">Hapus</button>
                                     </form>
                                 </div>
                             </div>
