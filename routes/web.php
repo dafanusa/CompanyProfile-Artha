@@ -136,6 +136,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('projects.images.destroy');
 
         Route::resource('equipments', AdminEquipmentController::class)->except(['show']);
+        Route::post('equipments/{equipment}/images', [AdminEquipmentController::class, 'storeImage'])->name('equipments.images.store');
+        Route::patch('equipments/{equipment}/images/{image}', [AdminEquipmentController::class, 'replaceImage'])->name('equipments.images.replace');
+        Route::patch('equipments/{equipment}/images/{image}/cover', [AdminEquipmentController::class, 'setCoverImage'])->name('equipments.images.cover');
+        Route::patch('equipments/{equipment}/images/{image}/move', [AdminEquipmentController::class, 'moveImage'])->name('equipments.images.move');
+        Route::delete('equipments/{equipment}/images/{image}', [AdminEquipmentController::class, 'destroyImage'])->name('equipments.images.destroy');
         Route::resource('articles', AdminArticleController::class)->except(['show']);
         Route::resource('inquiries', AdminContactInquiryController::class)->only(['index', 'show', 'update', 'destroy']);
         Route::resource('careers', AdminCareerController::class)->only(['create', 'store']);

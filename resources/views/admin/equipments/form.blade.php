@@ -57,4 +57,68 @@
             <a href="{{ route('admin.equipments.index') }}" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Batal</a>
         </div>
     </form>
+
+    @if($equipment->exists)
+        <div class="mt-6 rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-[#0B1526]">Galeri Foto Alat ({{ $equipment->images->count() }})</h2>
+                    <p class="text-xs text-slate-500">Tambah foto satu per satu. Pilih cover dan atur urutan tampil di website.</p>
+                </div>
+                <form x-data="galleryPhoto(typeof adminPhoto === 'function' ? adminPhoto : basicAdminPhoto)"
+                      @submit="startUpload($event)" @pageshow.window="uploading = false"
+                      action="{{ route('admin.equipments.images.store', $equipment) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <label for="tambah-foto-alat" class="inline-flex px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold cursor-pointer">+ Tambah Foto</label>
+                    <x-admin.photo-input id="tambah-foto-alat" :auto-submit="true" />
+                    <p class="text-xs text-rose-700" role="alert" x-show="error" x-text="error"></p>
+                </form>
+            </div>
+            @if($equipment->images->isNotEmpty())
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach($equipment->images as $index => $image)
+                        <div class="rounded-xl border {{ $equipment->image === $image->image_path ? 'border-emerald-500' : 'border-slate-200' }} overflow-hidden">
+                            <div class="relative h-40 bg-slate-900">
+                                <img src="{{ asset($image->image_path) }}" alt="Foto alat {{ $index + 1 }}" class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 px-2 py-1 rounded bg-slate-900/80 text-white text-xs">Foto #{{ $index + 1 }}</span>
+                                @if($equipment->image === $image->image_path)
+                                    <span class="absolute top-2 right-2 px-2 py-1 rounded bg-emerald-600 text-white text-xs">Cover</span>
+                                @endif
+                            </div>
+                            <div class="p-3 space-y-3">
+                                <div class="flex flex-wrap gap-2">
+                                    <form x-data="galleryPhoto(typeof adminPhoto === 'function' ? adminPhoto : basicAdminPhoto)" @submit="startUpload($event)" @pageshow.window="uploading = false" action="{{ route('admin.equipments.images.replace', [$equipment, $image]) }}" method="POST" enctype="multipart/form-data">
+                                        @csrf @method('PATCH')
+                                        <label for="ganti-foto-alat-{{ $image->id }}" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold cursor-pointer">Ganti Foto</label>
+                                        <x-admin.photo-input id="ganti-foto-alat-{{ $image->id }}" :auto-submit="true" />
+                                        <p class="text-xs text-rose-700" role="alert" x-show="error" x-text="error"></p>
+                                    </form>
+                                    @if($equipment->image !== $image->image_path)
+                                        <form action="{{ route('admin.equipments.images.cover', [$equipment, $image]) }}" method="POST">
+                                            @csrf @method('PATCH')
+                                            <button class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-bold">Jadikan Cover</button>
+                                        </form>
+                                    @endif
+                                </div>
+                                <div class="flex items-center gap-2 border-t border-slate-100 pt-2">
+                                    @unless($loop->first)
+                                        <form action="{{ route('admin.equipments.images.move', [$equipment, $image]) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="direction" value="up"><button class="px-2 py-1 bg-slate-100 rounded text-xs" aria-label="Geser ke kiri">←</button></form>
+                                    @endunless
+                                    @unless($loop->last)
+                                        <form action="{{ route('admin.equipments.images.move', [$equipment, $image]) }}" method="POST">@csrf @method('PATCH')<input type="hidden" name="direction" value="down"><button class="px-2 py-1 bg-slate-100 rounded text-xs" aria-label="Geser ke kanan">→</button></form>
+                                    @endunless
+                                    <form action="{{ route('admin.equipments.images.destroy', [$equipment, $image]) }}" method="POST" class="ml-auto" data-confirm="Hapus foto ini?" data-confirm-title="Hapus Foto Alat">
+                                        @csrf @method('DELETE')
+                                        <button class="text-rose-600 text-xs font-bold">Hapus</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-sm text-slate-500">Belum ada foto. Foto pertama otomatis menjadi cover.</p>
+            @endif
+        </div>
+    @endif
 @endsection

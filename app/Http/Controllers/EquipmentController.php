@@ -22,6 +22,7 @@ class EquipmentController extends Controller
             ->pluck('category');
 
         $equipments = Equipment::active()
+            ->with('images')
             ->when($activeCategory, fn ($q) => $q->where('category', $activeCategory))
             ->ordered()
             ->get();
